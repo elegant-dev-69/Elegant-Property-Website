@@ -1,0 +1,14 @@
+# Raw photo/video library (3 GB, kept locally)
+Elegant Property (Exclusive)/
+# Internal notes
+Vacant Elegant Property Updated.md
+# Duplicate of brand/elegant-property-logo-original.jpg
+Elegant Property Logo.jpg
+# Local tooling
+.agents/
+.claude/
+.impeccable/
+skills-lock.json
+node_modules/
+Thumbs.db
+.DS_Store
