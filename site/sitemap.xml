@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.example.com/</loc>
+    <loc>https://elegantproperty.org/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-    <image:image><image:loc>https://www.example.com/assets/img/es-day-1920.webp</image:loc></image:image>
-    <image:image><image:loc>https://www.example.com/assets/img/aj-aerial-1280.webp</image:loc></image:image>
-    <image:image><image:loc>https://www.example.com/assets/img/es-night-1920.webp</image:loc></image:image>
-    <image:image><image:loc>https://www.example.com/assets/img/et-front-1280.webp</image:loc></image:image>
-    <image:image><image:loc>https://www.example.com/assets/img/eh-aerial-1280.webp</image:loc></image:image>
-    <image:image><image:loc>https://www.example.com/assets/img/anj-day-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/es-day-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/aj-aerial-1280.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/es-night-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/et-front-1280.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/eh-aerial-1280.webp</image:loc></image:image>
+    <image:image><image:loc>https://elegantproperty.org/assets/img/anj-day-1920.webp</image:loc></image:image>
   </url>
 </urlset>
