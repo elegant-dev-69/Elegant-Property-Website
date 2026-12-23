@@ -597,3 +597,11 @@ address { font-style: normal; }
 
 /* Footer tagline, from the logo */
 .footer-tagline { margin: 1rem 0 0.4rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; color: #fff; }
+
+/* Building chapters: the main photo matches the height of its text column,
+   so no empty space opens under the photo on desktop. */
+@media (min-width: 961px) {
+  .building-grid { align-items: stretch; }
+  .building-main { position: relative; min-height: 26rem; }
+  .building-main img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+}
