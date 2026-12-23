@@ -608,3 +608,8 @@ address { font-style: normal; }
 
 /* Footer legal lines */
 .footer-legal { display: grid; gap: 0.3rem; }
+
+/* Email beside the phone numbers */
+.phones-email a { font-size: var(--s1); overflow-wrap: anywhere; }
+.footer-email { margin: 0.35rem 0 0; }
+.footer-email a { color: #fff; overflow-wrap: anywhere; }
