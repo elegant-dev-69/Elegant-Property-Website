@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Besley:wght@600;700&display=swap">
   <link rel="preload" as="image" type="image/webp" href="assets/img/es-night-1280.webp" imagesrcset="assets/img/es-night-640.webp 640w, assets/img/es-night-1280.webp 1280w, assets/img/es-night-1920.webp 1920w" imagesizes="(min-width: 861px) 66vw, 130vw">
   <script>if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 
   <script type="application/ld+json">
   {
@@ -102,14 +102,33 @@
   </header>
 
   <main id="main">
-    <section class="hero dark">
-      <img src="assets/img/es-night-1280.webp" srcset="assets/img/es-night-640.webp 640w, assets/img/es-night-1280.webp 1280w, assets/img/es-night-1920.webp 1920w" sizes="(min-width: 861px) 66vw, 130vw" width="1920" height="1438" alt="Elegant Square on Gulshan Avenue at night, its glass floors lit and its name in red on the roof" fetchpriority="high" decoding="async">
+    <section class="hero dark" id="hero">
+      <div class="slides">
+        <img class="on" src="assets/img/es-night-1280.webp" srcset="assets/img/es-night-640.webp 640w, assets/img/es-night-1280.webp 1280w, assets/img/es-night-1920.webp 1920w" sizes="(min-width: 861px) 66vw, 130vw" width="1920" height="1438" alt="Elegant Square on Gulshan Avenue at night, its glass floors lit and its name in red on the roof" fetchpriority="high" decoding="async">
+        <img class="s-aj-curve" data-srcset="assets/img/aj-curve-640.webp 640w, assets/img/aj-curve-1280.webp 1280w, assets/img/aj-curve-1600.webp 1600w" sizes="(min-width: 861px) 66vw, 130vw" width="1600" height="1280" alt="The curved green glass front of AJ Heights rising into the sky" decoding="async">
+        <img class="s-eh-up" data-srcset="assets/img/eh-up-640.webp 640w, assets/img/eh-up-1280.webp 1280w, assets/img/eh-up-1600.webp 1600w" sizes="(min-width: 861px) 66vw, 130vw" width="1600" height="1067" alt="Elegant Heights from below, with a glass box projecting from its perforated front" decoding="async">
+        <img class="s-anj-night-wide" data-srcset="assets/img/anj-night-wide-640.webp 640w, assets/img/anj-night-wide-1280.webp 1280w, assets/img/anj-night-wide-1920.webp 1920w" sizes="(min-width: 861px) 66vw, 130vw" width="1920" height="1438" alt="ANJ Heights at night, with its name lit in red above the Uttara traffic" decoding="async">
+        <img class="s-et-front" data-srcset="assets/img/et-front-640.webp 640w, assets/img/et-front-1280.webp 1280w" sizes="(min-width: 861px) 66vw, 130vw" width="1280" height="720" alt="Design view of Elegant Tower at Gulshan-2" decoding="async">
+      </div>
       <div class="wrap">
         <h1>Office floors in five Dhaka landmarks</h1>
         <p>From a compact floor in Uttara to a full 9,000 sft plate on Progati Sarani. We manage every building ourselves, so you deal with one team from the first visit.</p>
         <div class="hero-actions">
           <a class="button" href="#enquire">Arrange a visit</a>
           <a href="tel:+8801730728921">Call 01730-728921</a>
+        </div>
+      </div>
+      <div class="wrap reel" role="group" aria-label="Building photos">
+        <div class="stops">
+          <button type="button" class="stop" aria-current="true" aria-label="Show Elegant Square, Gulshan Avenue"><i></i><b>Elegant Square</b><span>Gulshan Avenue</span></button>
+          <button type="button" class="stop" aria-label="Show AJ Heights, Progati Sarani, Badda"><i></i><b>AJ Heights</b><span>Progati Sarani, Badda</span></button>
+          <button type="button" class="stop" aria-label="Show Elegant Heights, Shahjadpur"><i></i><b>Elegant Heights</b><span>Shahjadpur</span></button>
+          <button type="button" class="stop" aria-label="Show ANJ Heights, Sector 6, Uttara"><i></i><b>ANJ Heights</b><span>Sector 6, Uttara</span></button>
+          <button type="button" class="stop" aria-label="Show Elegant Tower, Gulshan-2, design view"><i></i><b>Elegant Tower</b><span>Gulshan-2, design view</span></button>
+        </div>
+        <div class="reel-end">
+          <p class="now" aria-hidden="true"><b>Elegant Square</b><span>Gulshan Avenue</span></p>
+          <button type="button" class="pause">Pause</button>
         </div>
       </div>
     </section>
@@ -296,6 +315,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js?v=3" defer></script>
 </body>
 </html>
