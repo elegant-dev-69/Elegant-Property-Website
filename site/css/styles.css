@@ -91,7 +91,7 @@ html:not(.js) .reel { display: none; }
 .reel .stop { padding: 10px 0; }
 .stop i { display: block; height: 2px; margin-bottom: 11px; background: rgb(255 255 255 / .38); }
 .stop i::before { content: ""; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
-.stop b, .now b { display: block; font: 600 18px/1.3 var(--display); }
+.stop b, .now b { display: block; font: 600 clamp(15px, 1.25vw, 18px)/1.3 var(--display); }
 .stop span, .now span { color: #d3e2e0; }
 .stop:hover i { background: rgb(255 255 255 / .75); }
 .stop[aria-current] i::before { transform: none; }
@@ -195,7 +195,7 @@ footer .wrap > * { flex: 1 1 280px; }
 footer .wrap > p { color: var(--soft); }
 .footer-brand { color: var(--red); font: 700 22px/1.4 var(--display); }
 
-@media (min-width: 861px) and (max-height: 760px) {
+@media (min-width: 861px) and (max-height: 800px) {
   .slides { width: 60%; }
   .hero p { max-width: 28em; }
   .hero h1 { max-width: 12em; font-size: clamp(38px, 4.2vw, 54px); }
