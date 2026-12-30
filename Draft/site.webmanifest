@@ -1,0 +1,8 @@
+{
+  "name": "Elegant Property",
+  "short_name": "Elegant",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "theme_color": "#BE0D21",
+  "background_color": "#FFFFFF",
+  "display": "browser"
+}
