@@ -125,7 +125,23 @@ html:not(.js) .reel { display: none; }
 .bars { display: block; width: var(--w); background: repeating-linear-gradient(0deg, transparent 0 4px, var(--bar) 4px 22px); }
 .above .bars { height: calc(var(--up) * 22px); }
 .below .bars { height: calc(var(--down) * 22px); opacity: .45; }
-.tower:hover .above .bars { opacity: .8; }
+
+/* One element per floor, made by main.js: the floor under the cursor slides right and names its level */
+.bars.floors { --cell: 22px; --gap: 4px; background: none; opacity: 1; }
+.floors i { position: relative; display: block; height: var(--cell); padding-top: var(--gap); font-style: normal; }
+.floors i::before { content: ""; position: absolute; inset: 0 -14px; }
+.floors b { position: relative; display: block; height: 100%; background: var(--bar); transition: transform .35s cubic-bezier(.2, .8, .3, 1), background-color .2s; pointer-events: none; }
+.below .floors b { background: color-mix(in srgb, var(--bar) 45%, var(--glass)); }
+.floors i::after {
+  content: attr(data-level); content: attr(data-level) / ""; position: absolute; z-index: 1; top: calc(50% + var(--gap) / 2); left: calc(100% + 18px);
+  padding: 5px 10px; background: var(--ink); color: #fff; font: 600 14px/1.2 var(--text); white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translate(-14px, -50%); transition: opacity .2s, transform .35s cubic-bezier(.2, .8, .3, 1);
+}
+.floors i:hover b { background: var(--ink); transform: translateX(12px); }
+.floors i:hover + i b, .floors i:has(+ i:hover) b { transform: translateX(4px); }
+.floors i:hover::after { opacity: 1; transform: translate(0, -50%); }
+.tower:hover, .stack:hover { position: relative; z-index: 2; }
+.stack .bars.floors { --cell: 11px; --gap: 3px; background: none; }
 .tower-name { padding: 14px 3px 0; font-size: 16px; font-weight: 700; line-height: 1.2; }
 .tower[aria-pressed="true"] .tower-name { color: var(--red); }
 .tower-size { padding: 4px 3px 0; color: var(--soft); font-size: 14px; line-height: 1.3; }
@@ -362,3 +378,12 @@ html:not(.js) .filters { display: none; }
   .photos li { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .photos img { transition: none; } .photos a:hover img { transform: none; } }
+@media (max-width: 1160px) {
+  .tower:last-child .floors i::after { right: calc(100% + 6px); left: auto; transform: translate(14px, -50%); }
+  .tower:last-child .floors i:hover::after { transform: translate(0, -50%); }
+}
+@media (max-width: 560px) {
+  .tower:nth-child(4) .floors i::after { right: calc(100% + 6px); left: auto; transform: translate(14px, -50%); }
+  .tower:nth-child(4) .floors i:hover::after { transform: translate(0, -50%); }
+}
+@media (prefers-reduced-motion: reduce) { .floors b, .floors i::after { transition: none; } }

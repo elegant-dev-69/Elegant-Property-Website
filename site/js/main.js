@@ -57,6 +57,20 @@
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
   }
 
+  // Draw each building floor by floor, so a floor can answer the cursor with its level
+  const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  document.querySelectorAll('.bars').forEach((bars) => {
+    const below = bars.parentElement.classList.contains('below');
+    const count = Number(getComputedStyle(bars).getPropertyValue(below ? '--down' : '--up'));
+    for (let k = 0; k < count; k += 1) {
+      const floor = document.createElement('i'), level = below ? k + 1 : count - 1 - k;
+      floor.dataset.level = below ? `Basement ${level}` : level ? `${nth(level)} floor` : 'Ground floor';
+      floor.append(document.createElement('b'));
+      bars.append(floor);
+    }
+    bars.classList.add('floors');
+  });
+
   // Floor comparison
   if ($('f-area')) {
   const towers = [...document.querySelectorAll('.tower')];
