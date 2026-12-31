@@ -19,6 +19,10 @@ A static site: plain HTML, CSS and a little JavaScript. No build step. Upload th
 - Semantic headings (one `h1`), descriptive alt text on every photo, `lang="en"`
 - Fast loading: WebP photos in 3 sizes with `srcset`, lazy loading below the fold, and a preloaded hero image
 
+## Pages
+
+Home, `buildings/` with a page for each building, `gallery/`, `about/`, `contact/` and `404.html`. The header and footer are repeated in every page, so a change to a menu link must be made in each file. When a CSS or JS file changes, raise the `?v=` number in every page.
+
 ## Content rules
 
 The site is a portfolio only: it has no prices, and no "for rent", "for sale" or "to let" wording. Keep it that way when editing.

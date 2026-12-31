@@ -13,6 +13,7 @@
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 
   // Hero photos: change when the line under a building name has filled
+  if ($('hero')) {
   const hero = $('hero'), slides = [...hero.querySelectorAll('.slides img')];
   const stops = [...hero.querySelectorAll('.stop')], pause = hero.querySelector('.pause');
   const now = hero.querySelector('.now');
@@ -54,8 +55,10 @@
   }, { passive: true });
   const start = () => { load(slides[1]); play(!matchMedia('(prefers-reduced-motion: reduce)').matches); };
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
+  }
 
   // Floor comparison
+  if ($('f-area')) {
   const towers = [...document.querySelectorAll('.tower')];
   const area = $('f-area'), size = $('f-size');
   const select = (tower) => towers.forEach((t) => {
@@ -76,11 +79,15 @@
   area.addEventListener('change', filter);
   size.addEventListener('change', filter);
   $('clear').addEventListener('click', () => { area.value = size.value = ''; filter(); });
+  }
 
   // Enquiry: writes an email for the visitor to send, as the site has no form service
+  if ($('enquiry')) {
   const form = $('enquiry'), name = $('q-name'), phone = $('q-phone'), building = $('q-building');
   document.querySelectorAll('[data-visit]').forEach((a) =>
     a.addEventListener('click', () => { building.value = a.dataset.visit; $('q-ready').hidden = true; }));
+  const asked = new URLSearchParams(location.search).get('building');
+  if ([...building.options].some((o) => o.value === asked)) building.value = asked;
   form.addEventListener('input', () => { $('q-ready').hidden = true; });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -93,4 +100,38 @@
     $('q-mail').href = 'mailto:info@elegant.com.bd?subject=' + encodeURIComponent('Building visit: ' + building.value) +
       '&body=' + encodeURIComponent(body);
   });
+  }
+
+  // Gallery: filter by building, and open a photo large
+  const viewer = document.querySelector('.viewer');
+  if (viewer) {
+    const items = [...document.querySelectorAll('.photos li')], filters = [...document.querySelectorAll('.filters button')];
+    const big = viewer.querySelector('img'), text = viewer.querySelector('p');
+    let at = 0;
+    const visible = () => items.filter((i) => !i.hidden);
+    const view = (n) => {
+      const list = visible();
+      at = (n + list.length) % list.length;
+      const link = list[at].querySelector('a'), alt = link.querySelector('img').alt;
+      big.src = link.href;
+      big.alt = alt;
+      text.textContent = `${alt} (${at + 1} of ${list.length})`;
+    };
+    filters.forEach((f) => f.addEventListener('click', () => {
+      filters.forEach((o) => o.setAttribute('aria-pressed', o === f));
+      items.forEach((i) => { i.hidden = !!f.dataset.f && i.dataset.b !== f.dataset.f; });
+    }));
+    items.forEach((i) => i.querySelector('a').addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      view(visible().indexOf(i));
+      viewer.showModal();
+    }));
+    viewer.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => view(at + Number(b.dataset.go))));
+    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') view(at + 1);
+      if (e.key === 'ArrowLeft') view(at - 1);
+    });
+  }
 })();
