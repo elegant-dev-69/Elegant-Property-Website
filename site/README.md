@@ -1,6 +1,6 @@
 # Elegant Property website
 
-A static site: plain HTML, CSS and a little JavaScript. No build step. Upload the contents of this `site` folder to any web host.
+A static site: plain HTML, CSS and a little JavaScript. To publish it, run `npm run build` in the folder above and upload `dist/`.
 
 ## Before going live
 
@@ -23,6 +23,12 @@ A static site: plain HTML, CSS and a little JavaScript. No build step. Upload th
 
 Home, `buildings/` with a page for each building, `gallery/`, `about/`, `contact/` and `404.html`. The header and footer are repeated in every page, so a change to a menu link must be made in each file. When a CSS or JS file changes, raise the `?v=` number in every page.
 
+## The admin page
+
+`admin/` has no server. People sign in with a GitHub fine-grained access key that can write to this repository, and GitHub checks the key on every request. Publishing makes one commit on `main` with the building's details and photos, and the deploy workflow rebuilds the site.
+
+`../tools/build.js` adds the saved buildings by looking for certain text and tags in these pages, such as "The five buildings". If you reword one of those, the build stops with the text it could not find, and the live site stays as it was. Run `npm test` after editing a page.
+
 ## Content rules
 
 The site is a portfolio only: it has no prices, and no "for rent", "for sale" or "to let" wording. Keep it that way when editing.
@@ -31,5 +37,5 @@ Building facts come from the company's internal vacancy notes and the brochure.
 ## Preview locally
 
 ```
-npx http-server site -p 8080
+npm run build && npx http-server dist -p 8080
 ```

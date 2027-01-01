@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self' https://api.github.com; frame-src 'self' https://www.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Elegant Property</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Besley:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/css/styles.css?v=9">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body class="admin">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Elegant Property, home">
+        <svg class="brand-mark" viewBox="350 168 900 520" aria-hidden="true" focusable="false"><path fill="currentColor" d="M629 277L674 255V560L629 568Z M697 240L732 222V552L697 558Z M754 212L800 179L850 212V550H826V474L800 457L777 474V550H754Z M871 222L905 240V558L871 552Z M927 255L972 277V568L927 560Z M362 676Q801 474 1240 676Q801 526 362 676Z"/></svg>
+        <span>Elegant Property</span>
+      </a>
+      <button type="button" class="link" id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p class="wrap section">This page needs JavaScript.</p></noscript>
+
+    <section class="wrap page" id="view-signin" hidden>
+      <h1>Sign in</h1>
+      <p class="lede">This page changes the public website, so it opens only with an access key from the company’s GitHub account.</p>
+      <form id="signin" novalidate>
+        <div>
+          <label for="key">Access key</label>
+          <input id="key" type="password" autocomplete="current-password" spellcheck="false" aria-describedby="signin-error">
+          <p class="error" id="signin-error" role="alert" hidden></p>
+        </div>
+        <label class="check"><input type="checkbox" id="remember"> Keep me signed in on this computer</label>
+        <button class="button" type="submit">Sign in</button>
+      </form>
+      <div class="help">
+        <h2>First time here? Make your access key</h2>
+        <ol>
+          <li><a id="make-key" target="_blank" rel="noopener">Open the key page on GitHub</a> and sign in there as <b>elegant-dev-69</b>. The name and permission are already filled in.</li>
+          <li>Under <b>Repository access</b>, choose <b>Only select repositories</b>, then pick <b>Elegant-Property-Website</b>.</li>
+          <li>Press <b>Generate token</b>, copy the key and paste it above.</li>
+        </ol>
+        <p>Treat the key like a password. Anyone who has it can change the website. It lasts one year, and you can delete it on GitHub at any time.</p>
+      </div>
+    </section>
+
+    <section class="wrap page" id="view-list" hidden>
+      <div class="bar"><h1>Buildings</h1><button type="button" class="button" id="add">Add a building</button></div>
+      <p class="notice" id="list-notice" role="status" hidden></p>
+      <ul class="rows" id="rows"></ul>
+    </section>
+
+    <section class="wrap page" id="view-form" hidden>
+      <button type="button" class="link" id="back">All buildings</button>
+      <h1 id="form-title">Add a building</h1>
+      <p class="lede">Everything is required unless it says optional.</p>
+      <form id="building" novalidate>
+        <fieldset>
+          <legend>The building</legend>
+          <div class="two">
+            <div data-field="name"><label for="name">Building name</label><input id="name" maxlength="60" placeholder="ABC Heights"><p class="hint" id="url"></p></div>
+            <div data-field="area"><label for="area">Area</label><input id="area" maxlength="40" list="areas" placeholder="Banani"><datalist id="areas"><option>Gulshan<option>Badda<option>Shahjadpur<option>Uttara<option>Banani<option>Baridhara<option>Tejgaon<option>Mohakhali<option>Dhanmondi<option>Motijheel</datalist></div>
+          </div>
+          <div data-field="address"><label for="address">Full address</label><input id="address" maxlength="160" placeholder="House 10, Road 11, Banani, Dhaka 1213"></div>
+          <div data-field="line"><label for="line">One line about it</label><input id="line" maxlength="120" placeholder="Bright corner floors on the main road in Banani."><p class="hint">Shown under the name everywhere on the site.</p></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Floors and lifts</legend>
+          <div class="three">
+            <div data-field="floors"><label for="floors">Floors above ground floor</label><input id="floors" type="number" inputmode="numeric" min="0" max="40" placeholder="12"></div>
+            <div data-field="basements"><label for="basements">Basement levels</label><input id="basements" type="number" inputmode="numeric" min="0" max="6" placeholder="0"></div>
+            <div data-field="lifts"><label for="lifts">Lifts <span>optional</span></label><input id="lifts" type="number" inputmode="numeric" min="0" max="30"></div>
+          </div>
+          <div class="two">
+            <div data-field="sizeMin"><label for="sizeMin">Floor size in sft</label><input id="sizeMin" type="number" inputmode="numeric" min="100" placeholder="3500"></div>
+            <div data-field="sizeMax"><label for="sizeMax">Largest floor in sft <span>optional</span></label><input id="sizeMax" type="number" inputmode="numeric" min="100"><p class="hint">Only if the floors have different sizes.</p></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Description</legend>
+          <div data-field="heading"><label for="heading">Heading</label><input id="heading" maxlength="90" placeholder="Daylight on three sides of every floor"></div>
+          <div data-field="about"><label for="about">About the building</label><textarea id="about" rows="6" maxlength="2500"></textarea><p class="hint">Who it suits, what is nearby and what stands out. Press Enter to start a new paragraph.</p></div>
+          <div data-field="features">
+            <p class="label" id="features-label">Features <span>optional</span></p>
+            <div class="checks" id="common" role="group" aria-labelledby="features-label"></div>
+            <label for="more">Other features <span>one on each line</span></label><textarea id="more" rows="3"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Photos</legend>
+          <div data-field="photos">
+            <p class="hint">Up to 12. The first is the main photo, and the second sits beside the description. Large photos are made smaller for you.</p>
+            <ul class="shots" id="shots"></ul>
+            <label class="button button-dark pick" for="files">Choose photos</label><input id="files" type="file" accept="image/*" multiple>
+            <p class="hint" id="photo-status" role="status"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Location</legend>
+          <div data-field="landmark"><label for="landmark">How to find it <span>optional</span></label><input id="landmark" maxlength="200" placeholder="Next to the Banani post office."></div>
+          <div data-field="mapEmbed"><label for="mapEmbed">Google Maps code <span>optional</span></label><textarea id="mapEmbed" rows="3" spellcheck="false" placeholder="&lt;iframe src=&quot;https://www.google.com/maps/embed?pb=…"></textarea><p class="hint">In Google Maps: Share, then “Embed a map”, then “Copy HTML”. If you leave this empty, the map searches for the name and address.</p></div>
+          <div data-field="mapLink"><label for="mapLink">Google Maps link <span>optional</span></label><input id="mapLink" type="url" spellcheck="false" placeholder="https://maps.app.goo.gl/…"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Homepage</legend>
+          <label class="check"><input type="checkbox" id="hero" checked> Include it in the large photos at the top of the homepage</label>
+          <p class="hint">The building always appears in the floor chart, the building cards, the gallery, the address lists and the enquiry form.</p>
+        </fieldset>
+
+        <p class="notice" id="wording" role="status" hidden></p>
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="button" type="submit" id="publish">Publish to the website</button>
+          <button class="button button-dark" type="button" id="preview">Preview the page</button>
+          <button class="link danger" type="button" id="remove" hidden>Remove this building</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="wrap page" id="view-progress" hidden>
+      <h1 id="progress-title" tabindex="-1"></h1>
+      <p class="lede" id="progress-text" role="status"></p>
+      <div class="meter" id="meter" aria-hidden="true"><i></i></div>
+      <div class="actions"><a class="button" id="see" hidden>See the page</a><button type="button" class="link" id="done" hidden>Back to all buildings</button></div>
+    </section>
+  </main>
+
+  <dialog id="preview-box" aria-label="Preview">
+    <div class="preview-bar"><p>Preview. Nothing is public yet.</p><button type="button" class="button" id="preview-close">Close</button></div>
+    <iframe title="Preview of the building page" sandbox="allow-same-origin"></iframe>
+  </dialog>
+  <dialog id="remove-box" aria-labelledby="remove-title">
+    <h2 id="remove-title"></h2>
+    <p>Its page and photos will leave the website in a few minutes.</p>
+    <div class="actions"><button type="button" class="button" id="remove-yes">Remove it</button><button type="button" class="link" id="remove-no">Keep it</button></div>
+  </dialog>
+
+  <script type="module" src="admin.js?v=1"></script>
+</body>
+</html>

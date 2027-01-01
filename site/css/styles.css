@@ -86,7 +86,7 @@ nav .button { min-height: 48px; padding-inline: 20px; font-size: 16px; }
 /* Building names under the hero photo: each line fills while its photo shows */
 .reel { display: flex; align-items: flex-end; gap: 28px; padding-bottom: 14px; }
 html:not(.js) .reel { display: none; }
-.stops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; flex: 1; align-items: start; }
+.stops { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 20px; flex: 1; align-items: start; }
 .reel button { border: 0; background: none; color: #fff; font: 400 15px/1.35 var(--text); text-align: left; cursor: pointer; }
 .reel .stop { padding: 10px 0; }
 .stop i { display: block; height: 2px; margin-bottom: 11px; background: rgb(255 255 255 / .38); }
@@ -114,20 +114,20 @@ html:not(.js) .reel { display: none; }
 .lede { max-width: 38em; margin-top: 14px; color: var(--soft); }
 .finder-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 48px 56px; margin-top: 44px; }
 .finder-grid > :first-child { flex: 999 1 560px; min-width: 0; }
-.towers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.towers { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
 .tower { --bar: var(--teal); display: flex; flex-direction: column; min-width: 0; padding: 0 0 8px; border: 0; background: none; color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
 .tower:focus-visible { outline-offset: -3px; }
 .tower.miss { --bar: #a9c2bf; }
 .tower[aria-pressed="true"] { --bar: var(--red); }
 .above, .below { display: flex; justify-content: center; padding-inline: clamp(3px, .7vw, 10px); }
-.above { align-items: flex-end; height: 333px; border-bottom: 3px solid var(--ink); }
-.below { height: 66px; }
-.bars { display: block; width: var(--w); background: repeating-linear-gradient(0deg, transparent 0 4px, var(--bar) 4px 22px); }
-.above .bars { height: calc(var(--up) * 22px); }
-.below .bars { height: calc(var(--down) * 22px); opacity: .45; }
+.above { align-items: flex-end; height: calc(var(--rise, 15) * var(--storey, 22px) + 3px); border-bottom: 3px solid var(--ink); }
+.below { height: calc(var(--dig, 3) * var(--storey, 22px)); }
+.bars { display: block; width: var(--w); background: repeating-linear-gradient(0deg, transparent 0 4px, var(--bar) 4px var(--storey, 22px)); }
+.above .bars { height: calc(var(--up) * var(--storey, 22px)); }
+.below .bars { height: calc(var(--down) * var(--storey, 22px)); opacity: .45; }
 
 /* One element per floor, made by main.js: the floor under the cursor slides right and names its level */
-.bars.floors { --cell: 22px; --gap: 4px; background: none; opacity: 1; }
+.bars.floors { --cell: var(--storey, 22px); --gap: 4px; background: none; opacity: 1; }
 .floors i { position: relative; display: block; height: var(--cell); padding-top: var(--gap); font-style: normal; }
 .floors i::before { content: ""; position: absolute; inset: 0 -14px; }
 .floors b { position: relative; display: block; height: 100%; background: var(--bar); transition: transform .35s cubic-bezier(.2, .8, .3, 1), background-color .2s; pointer-events: none; }
@@ -164,6 +164,8 @@ html:not(.js) .reel { display: none; }
 .card img { width: 100%; height: clamp(300px, 38vw, 520px); object-fit: cover; }
 .wide { grid-column: span 7; }
 .mid { grid-column: span 5; }
+.full { grid-column: 1 / -1; }
+.full img { object-position: 50% 25%; }
 .third { grid-column: span 4; }
 .third img { height: clamp(300px, 32vw, 430px); }
 .top img { object-position: 50% 30%; }
@@ -408,3 +410,9 @@ html:not(.js) .filters { display: none; }
 }
 @media (min-width: 961px) and (max-width: 1240px) { .tower .bars { width: calc(var(--w) * .46); } .tower .floors i::after { padding-inline: 6px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .floors b, .floors i::after { transition: none; } }
+
+/* With buildings added in /admin there are more than five: the chart scrolls sideways when they no longer fit */
+.towers.many { grid-template-columns: repeat(var(--n), minmax(84px, 1fr)); overflow-x: auto; }
+.towers.many .tower:last-child .floors i::after { right: calc(100% + 6px); left: auto; transform: translate(14px, -50%); }
+.towers.many .tower:last-child .floors i:hover::after { transform: translate(0, -50%); }
+.story.alone { grid-template-columns: minmax(0, 1fr); }
