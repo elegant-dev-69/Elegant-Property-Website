@@ -133,13 +133,15 @@ html:not(.js) .reel { display: none; }
 .floors b { position: relative; display: block; height: 100%; background: var(--bar); transition: transform .35s cubic-bezier(.2, .8, .3, 1), background-color .2s; pointer-events: none; }
 .below .floors b { background: color-mix(in srgb, var(--bar) 45%, var(--glass)); }
 .floors i::after {
-  content: attr(data-level); content: attr(data-level) / ""; position: absolute; z-index: 1; top: calc(50% + var(--gap) / 2); left: calc(100% + 18px);
-  padding: 5px 10px; background: var(--ink); color: #fff; font: 600 14px/1.2 var(--text); white-space: nowrap; pointer-events: none;
+  content: attr(data-level); content: attr(data-level) / ""; position: absolute; z-index: 1; top: calc(50% + var(--gap) / 2); left: calc(100% + 14px);
+  padding: 4px 8px; box-shadow: 0 0 0 3px var(--glass); background: var(--ink); color: #fff; font: 600 13px/1.2 var(--text); white-space: nowrap; pointer-events: none;
   opacity: 0; transform: translate(-14px, -50%); transition: opacity .2s, transform .35s cubic-bezier(.2, .8, .3, 1);
 }
-.floors i:hover b { background: var(--ink); transform: translateX(12px); }
+.floors i:hover b { background: var(--ink); transform: translateX(9px); }
 .floors i:hover + i b, .floors i:has(+ i:hover) b { transform: translateX(4px); }
 .floors i:hover::after { opacity: 1; transform: translate(0, -50%); }
+.towers:has(i:hover) .tower:not(:hover) .floors { opacity: .45; }
+.tower .floors { transition: opacity .25s; }
 .tower:hover, .stack:hover { position: relative; z-index: 2; }
 .stack .bars.floors { --cell: 11px; --gap: 3px; background: none; }
 .tower-name { padding: 14px 3px 0; font-size: 16px; font-weight: 700; line-height: 1.2; }
@@ -255,8 +257,8 @@ footer .wrap > p { color: var(--soft); }
 
 /* Inner pages */
 nav a[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: 8px; }
-.panel .button { margin-right: 20px; }
-.more { display: inline-block; padding-block: 12px; font-weight: 600; }
+.panel .button { display: flex; }
+.more { display: table; margin: 16px 0 -8px; padding-block: 8px; font-weight: 600; }
 .card h3 a { text-decoration: none; }
 .card { position: relative; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -386,4 +388,16 @@ html:not(.js) .filters { display: none; }
   .tower:nth-child(4) .floors i::after { right: calc(100% + 6px); left: auto; transform: translate(14px, -50%); }
   .tower:nth-child(4) .floors i:hover::after { transform: translate(0, -50%); }
 }
+/* Leave room between the buildings for the level label */
+@media (min-width: 861px) {
+  .tower .bars { width: calc(var(--w) * .54); }
+  /* All panels share one space, so the page does not jump as the cursor moves between buildings */
+  .panels { display: grid; align-content: start; }
+  .panel { display: flex; flex-direction: column; grid-area: 2 / 1; transition: opacity .25s; }
+  .panel[hidden] { display: flex !important; visibility: hidden; opacity: 0; transition: none; }
+  .panel dl { margin-bottom: auto; }
+  .panel .button { margin-top: 28px; }
+  .more { align-self: flex-start; }
+}
+@media (min-width: 961px) and (max-width: 1240px) { .tower .bars { width: calc(var(--w) * .46); } .tower .floors i::after { padding-inline: 6px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .floors b, .floors i::after { transition: none; } }

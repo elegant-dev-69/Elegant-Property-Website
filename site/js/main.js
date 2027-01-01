@@ -64,7 +64,7 @@
     const count = Number(getComputedStyle(bars).getPropertyValue(below ? '--down' : '--up'));
     for (let k = 0; k < count; k += 1) {
       const floor = document.createElement('i'), level = below ? k + 1 : count - 1 - k;
-      floor.dataset.level = below ? `Basement ${level}` : level ? `${nth(level)} floor` : 'Ground floor';
+      floor.dataset.level = below ? `Basement ${level}` : level ? `${nth(level)} floor` : 'Ground';
       floor.append(document.createElement('b'));
       bars.append(floor);
     }
@@ -89,7 +89,17 @@
       : hits.length === 1 ? 'Show 1 building' : `Show ${hits.length} buildings`;
     if (hits.length && !hits.some((t) => t.getAttribute('aria-pressed') === 'true')) select(hits[0]);
   };
-  towers.forEach((t) => t.addEventListener('click', () => select(t)));
+  // The building under the cursor is selected. A click holds it, so the cursor can cross other buildings to reach its details.
+  let held = false, wait;
+  towers.forEach((t) => {
+    t.addEventListener('click', () => { clearTimeout(wait); held = true; select(t); });
+    t.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || held) return;
+      wait = setTimeout(() => select(t), 70);
+    });
+    t.addEventListener('pointerleave', () => clearTimeout(wait));
+  });
+  document.querySelector('.towers').addEventListener('pointerleave', () => { held = false; });
   area.addEventListener('change', filter);
   size.addEventListener('change', filter);
   $('clear').addEventListener('click', () => { area.value = size.value = ''; filter(); });
