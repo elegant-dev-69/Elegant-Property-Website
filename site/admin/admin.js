@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let key = '', builtIn = [], added = [], current = null, photos = [], dirty = false, busy = false;
+let live = null; // which version of each added building the website has now, or null if that is unknown
 
 // ---- Drawn buildings: one line for each storey, and paler lines for the basements
 
@@ -64,11 +65,17 @@ const api = async (path, options = {}) => {
   return res.json();
 };
 
+const published = async () => {
+  const res = await fetch(`published.json?${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('unknown');
+  return res.json();
+};
 const load = async () => {
   const [dirs, files] = await Promise.all([
     api(`/contents/site/buildings?ref=${BRANCH}`), api(`/contents/data/buildings?ref=${BRANCH}`, { missing: [] })]);
   builtIn = dirs.filter((d) => d.type === 'dir').map((d) => d.name);
   added = await Promise.all(files.filter((f) => f.name.endsWith('.json')).map((f) => api(`/contents/data/buildings/${f.name}?ref=${BRANCH}`, { raw: true })));
+  live = await published().catch(() => null);
   added.sort((a, b) => String(a.created).localeCompare(String(b.created)));
 };
 
@@ -107,10 +114,11 @@ const showList = (notice) => {
   current = null; dirty = false;
   say($('list-notice'), notice);
   const title = (slug) => slug.split('-').map((w) => w === 'aj' || w === 'anj' ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
+  const LIVE = '<span class="tag live">Live</span>';
   const row = (slug, photo, name, tag, line, edit, n) => `<li style="--k:${n}"><div class="thumb">${photo ? `<img src="${esc(photo)}" alt="">` : ''}${tag}</div><div><b>${esc(name)}</b><span>${line}</span></div><div class="row-links">${edit}<a href="/buildings/${esc(slug)}/" target="_blank" rel="noopener">See page</a></div></li>`;
-  $('rows').innerHTML = added.map((b, i) => row(b.slug, photoUrl(b, b.photos[0]), b.name, b.draft ? '<span class="tag">Draft</span>' : '',
+  $('rows').innerHTML = added.map((b, i) => row(b.slug, photoUrl(b, b.photos[0]), b.name, b.draft ? '<span class="tag">Draft</span>' : !live || live[b.slug] === b.updated ? LIVE : '<span class="tag">Updating</span>',
     `${esc(b.area)}. ${floorsText(b)}, ${sizeText(b).toLowerCase()}.`, `<button type="button" class="button button-dark" data-edit="${i}">Edit</button>`, i)).join('') +
-    builtIn.map((s, i) => row(s, PHOTOS[s] && `/assets/img/${PHOTOS[s]}-1280.webp`, title(s), '', 'Part of the original site, so it cannot be edited here.', '', added.length + i)).join('');
+    builtIn.map((s, i) => row(s, PHOTOS[s] && `/assets/img/${PHOTOS[s]}-1280.webp`, title(s), LIVE, 'Part of the original site, so it cannot be edited here.', '', added.length + i)).join('');
   const drafts = added.filter((b) => b.draft).length;
   $('count').textContent = `${builtIn.length + added.length - drafts} on the website${drafts ? `, ${drafts} ${drafts === 1 ? 'draft' : 'drafts'}` : ''}`;
   view('list');
@@ -334,7 +342,7 @@ const untilLive = async (slug, updated) => {
     await wait(5000);
     progress('', 'Saved. The website is updating, which usually takes one or two minutes. You can close this page.', Math.min(96, 60 + i * 1.5));
     try {
-      const live = await (await fetch(`published.json?${Date.now()}`, { cache: 'no-store' })).json();
+      live = await published();
       if (live[slug] === updated) return true;
     } catch { /* ask again */ }
   }
@@ -397,6 +405,25 @@ $('remove-yes').addEventListener('click', async () => {
   } catch (error) { failed(error); }
 });
 $('done').addEventListener('click', () => showList());
+
+// ---- A soft red light that follows the cursor, a little behind it
+
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  const glow = $('glow');
+  let x = innerWidth / 2, y = innerHeight / 3, toX = x, toY = y, frame = 0;
+  const follow = () => {
+    x += (toX - x) * .11; y += (toY - y) * .11;
+    glow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    frame = Math.abs(toX - x) + Math.abs(toY - y) > .5 ? requestAnimationFrame(follow) : 0;
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    toX = e.clientX; toY = e.clientY;
+    if (!glow.classList.contains('on')) { x = toX; y = toY; glow.classList.add('on'); }
+    if (!frame) frame = requestAnimationFrame(follow);
+  });
+  document.documentElement.addEventListener('pointerleave', () => glow.classList.remove('on'));
+}
 
 // ---- Start
 
