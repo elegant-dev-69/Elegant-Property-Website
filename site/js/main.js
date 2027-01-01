@@ -182,4 +182,25 @@
       if (e.key === 'ArrowLeft') view(at - 1);
     });
   }
+
+  // A soft red light behind the page, a little behind the cursor (the admin page has the same one)
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const glow = document.createElement('div');
+    glow.className = 'glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.append(glow);
+    let x = innerWidth / 2, y = innerHeight / 3, toX = x, toY = y, frame = 0;
+    const follow = () => {
+      x += (toX - x) * .11; y += (toY - y) * .11;
+      glow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      frame = Math.abs(toX - x) + Math.abs(toY - y) > .5 ? requestAnimationFrame(follow) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      toX = e.clientX; toY = e.clientY;
+      if (!glow.classList.contains('on')) { x = toX; y = toY; glow.classList.add('on'); }
+      if (!frame) frame = requestAnimationFrame(follow);
+    });
+    document.documentElement.addEventListener('pointerleave', () => glow.classList.remove('on'));
+  }
 })();
