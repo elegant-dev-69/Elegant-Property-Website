@@ -283,7 +283,7 @@ footer .legal { flex: 1 0 100%; }
 .page-hero h1 { max-width: none; font-size: clamp(2.5rem, 4.2vw, 3.75rem); }
 .page-hero p { max-width: 21em; margin-top: .75rem; font-size: 1.25rem; }
 .page-hero address { max-width: 22em; margin-top: .5rem; color: var(--soft); }
-.back { display: inline-block; margin-bottom: 1rem; padding-block: .625rem; font-weight: 600; }
+.back { position: relative; z-index: 1; display: inline-block; margin-bottom: 1rem; padding-block: .625rem; font-weight: 600; }
 
 .facts { border-bottom: 1px solid var(--line); }
 .facts .wrap { display: flex; align-items: center; gap: 2rem clamp(2rem, 6vw, 5.5rem); padding-block: 2.75rem; }

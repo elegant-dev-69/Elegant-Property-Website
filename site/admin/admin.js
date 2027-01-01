@@ -1,7 +1,7 @@
 // The admin page. It has no server of its own: the access key is a GitHub key, and GitHub checks
 // it on every request. Publishing saves the building's details and photos to the repository,
 // and the deploy workflow then rebuilds the website (see tools/build.js).
-import { buildingPage, esc, floorsText, nextLink, photoUrl, problems, readEmbed, sizeText, slugOf } from './render.js';
+import { buildingPage, esc, floorsText, largest, nextLink, photoUrl, problems, readEmbed, sizeText, slugOf } from './render.js';
 
 const OWNER = 'elegant-dev-69', REPO = 'Elegant-Property-Website', BRANCH = 'main';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`, KEY = 'elegant-admin-key';
@@ -10,6 +10,36 @@ const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let key = '', builtIn = [], added = [], current = null, photos = [], dirty = false, busy = false;
+
+// ---- Drawn buildings: one line for each storey, and paler lines for the basements
+
+const PHOTOS = { 'elegant-square': 'es-corner', 'aj-heights': 'aj-aerial', 'elegant-heights': 'eh-aerial', 'elegant-tower': 'et-front', 'anj-heights': 'anj-tall' };
+const storeysOf = (up, down = 0) => Array.from({ length: up + down }, (_, i) => `<i${i < up ? ` style="--k:${up - i - 1}"` : ` class="low" style="--k:${i - up}"`}></i>`).join('');
+// The five buildings at their real heights, for the sign-in page
+$('skyline').innerHTML = [[6, 50], [15, 100], [15, 47], [8, 50], [13, 24]].map(([up, w], n) => `<div style="--w:${w};--n:${n}">${storeysOf(up)}</div>`).join('');
+// Only the storeys that were added are new elements, so only they move
+const drawModel = (el, up, down, width) => {
+  let base = el.querySelector('.up');
+  if (!base) { el.innerHTML = '<div class="up"></div><div class="down"></div>'; base = el.firstElementChild; }
+  el.style.setProperty('--w', `${width}%`);
+  el.style.setProperty('--cell', `${Math.min(14, 240 / Math.max(up, 1)) / 16}rem`);
+  [[base, up], [el.lastElementChild, down]].forEach(([box, n]) => {
+    while (box.children.length > n) box.lastElementChild.remove();
+    while (box.children.length < n) box.append(document.createElement('i'));
+  });
+};
+const REQUIRED = ['name', 'area', 'address', 'line', 'floors', 'sizeMin', 'heading', 'about', 'photos'];
+const drawSide = () => {
+  const b = read(), whole = (n, max) => Number.isInteger(n) && n >= 0 ? Math.min(n, max) : 0;
+  const up = b.floors === undefined ? 0 : whole(b.floors, 40) + 1, size = b.sizeMin > 0 ? largest(b) : 0;
+  drawModel($('model'), up, whole(b.basements, 6), size ? Math.max(24, Math.min(100, Math.round(size / 90))) : 50);
+  $('model').classList.toggle('empty', !up);
+  $('side-name').textContent = b.name || 'New building';
+  $('side-size').textContent = [up ? floorsText(b) : 'Enter the floors to see it rise', size ? sizeText(b).toLowerCase() : ''].filter(Boolean).join(', ');
+  const wrong = new Set(problems(b).map(([field]) => field)), done = REQUIRED.filter((f) => !wrong.has(f)).length;
+  $('filled').textContent = done === REQUIRED.length ? 'Every required answer is filled in.' : `${done} of ${REQUIRED.length} required answers filled in`;
+  $('filled-bar').style.transform = `scaleX(${done / REQUIRED.length})`;
+};
 
 // ---- GitHub
 
@@ -77,8 +107,12 @@ const showList = (notice) => {
   current = null; dirty = false;
   say($('list-notice'), notice);
   const title = (slug) => slug.split('-').map((w) => w === 'aj' || w === 'anj' ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
-  $('rows').innerHTML = added.map((b, i) => `<li><div><b>${esc(b.name)}</b>${b.draft ? '<span class="tag">Draft</span>' : ''}<span>${esc(b.area)}. ${floorsText(b)}, ${sizeText(b).toLowerCase()}.</span></div><a href="/buildings/${esc(b.slug)}/" target="_blank" rel="noopener">See page</a><button type="button" class="link" data-edit="${i}">Edit</button></li>`).join('') +
-    builtIn.map((s) => `<li><div><b>${esc(title(s))}</b><span>Part of the original site, so it cannot be edited here.</span></div><a href="/buildings/${esc(s)}/" target="_blank" rel="noopener">See page</a></li>`).join('');
+  const row = (slug, photo, name, tag, line, edit, n) => `<li style="--k:${n}"><div class="thumb">${photo ? `<img src="${esc(photo)}" alt="">` : ''}${tag}</div><div><b>${esc(name)}</b><span>${line}</span></div><div class="row-links">${edit}<a href="/buildings/${esc(slug)}/" target="_blank" rel="noopener">See page</a></div></li>`;
+  $('rows').innerHTML = added.map((b, i) => row(b.slug, photoUrl(b, b.photos[0]), b.name, b.draft ? '<span class="tag">Draft</span>' : '',
+    `${esc(b.area)}. ${floorsText(b)}, ${sizeText(b).toLowerCase()}.`, `<button type="button" class="button button-dark" data-edit="${i}">Edit</button>`, i)).join('') +
+    builtIn.map((s, i) => row(s, PHOTOS[s] && `/assets/img/${PHOTOS[s]}-1280.webp`, title(s), '', 'Part of the original site, so it cannot be edited here.', '', added.length + i)).join('');
+  const drafts = added.filter((b) => b.draft).length;
+  $('count').textContent = `${builtIn.length + added.length - drafts} on the website${drafts ? `, ${drafts} ${drafts === 1 ? 'draft' : 'drafts'}` : ''}`;
   view('list');
 };
 
@@ -135,7 +169,7 @@ const showForm = (b) => {
   photos.forEach((p) => p.blobs && URL.revokeObjectURL(p.preview));
   photos = (b?.photos || []).map((p) => ({ ...p }));
   clearErrors(); say($('form-error')); say($('wording')); $('photo-status').textContent = '';
-  showUrl(); drawPhotos(); view('form');
+  showUrl(); drawPhotos(); $('model').textContent = ''; drawSide(); view('form');
 };
 
 const read = () => {
@@ -171,15 +205,16 @@ const check = (b) => {
     const input = $(field === 'photos' ? 'files' : field === 'features' ? 'more' : field);
     input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', note.id);
   });
-  say($('form-error'), seen.size ? `${seen.size === 1 ? 'One answer needs' : `${seen.size} answers need`} your attention above.` : '');
+  say($('form-error'), seen.size ? `${seen.size === 1 ? 'One answer needs' : `${seen.size} answers need`} your attention.` : '');
   if (seen.size) { const first = document.querySelector('#building [aria-invalid]'); first.focus({ preventScroll: true }); first.closest('[data-field]').scrollIntoView({ block: 'center' }); }
   return !seen.size;
 };
 
 const form = $('building');
 form.addEventListener('input', (e) => {
-  dirty = true; showUrl();
+  dirty = true; showUrl(); drawSide();
   if (e.target.hasAttribute('aria-invalid')) { $(e.target.getAttribute('aria-describedby'))?.remove(); e.target.removeAttribute('aria-invalid'); e.target.removeAttribute('aria-describedby'); }
+  if (!document.querySelector('#building [aria-invalid]')) say($('form-error'));
   const b = read(), words = [b.line, b.heading, b.about, b.landmark, ...b.features].join(' ');
   const found = /\b(for rent|to let|to-let|for sale|rent|price|bdt|taka)\b|৳/i.exec(words);
   say($('wording'), found && `You wrote “${found[0]}”. The rest of the website never mentions prices, rent or sale, so you may want to leave it out.`);
@@ -207,7 +242,7 @@ $('shots').addEventListener('click', (e) => {
   if (action === 'up') photos.splice(i - 1, 0, p);
   if (action === 'down') photos.splice(i + 1, 0, p);
   if (action === 'cut' && p.blobs) URL.revokeObjectURL(p.preview);
-  dirty = true; drawPhotos();
+  dirty = true; drawPhotos(); drawSide();
 });
 
 // Makes up to three sizes of a photo. Drawing it again also drops the place and time a phone stores in it.
@@ -232,9 +267,8 @@ const shrink = async (file) => {
   photo.preview = URL.createObjectURL(photo.blobs[photo.width]);
   return photo;
 };
-$('files').addEventListener('change', async (e) => {
-  const files = [...e.target.files], failed = [], target = current;
-  e.target.value = '';
+const addFiles = async (files) => {
+  const failed = [], target = current;
   $('publish').disabled = $('draft').disabled = true;
   for (const [i, file] of files.entries()) {
     if (photos.length >= 12) { failed.push('Only 12 photos fit, so the rest were left out.'); break; }
@@ -242,11 +276,22 @@ $('files').addEventListener('change', async (e) => {
     try {
       const photo = await shrink(file);
       if (target !== current || $('view-form').hidden) break;
-      photos.push(photo); dirty = true; drawPhotos();
+      photos.push(photo); dirty = true; drawPhotos(); drawSide();
+      $('photos-error')?.remove(); $('files').removeAttribute('aria-invalid');
+      if (!document.querySelector('#building [aria-invalid]')) say($('form-error'));
     } catch { failed.push(`“${file.name}” could not be opened. Save it as a JPG and try again.`); }
   }
   $('photo-status').textContent = failed.join(' ');
   $('publish').disabled = $('draft').disabled = false;
+};
+$('files').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; addFiles(files); });
+// Photos can be dropped anywhere on the form, and a near miss must not open the file in the browser
+addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.toggle('over', !$('view-form').hidden); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', (e) => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault(); $('drop').classList.remove('over');
+  if (!$('view-form').hidden && !$('publish').disabled) addFiles([...e.dataTransfer.files]);
 });
 
 // ---- Preview
@@ -268,6 +313,9 @@ const progress = (title, message, part) => {
   if (title) $('progress-title').textContent = title;
   $('progress-text').textContent = message;
   $('meter').firstElementChild.style.width = `${part}%`;
+  // The same building goes up while the work is done
+  const all = 15, [up] = $('rising').children;
+  [...up.children].forEach((floor, i) => floor.classList.toggle('built', (i + 1) / all <= part / 100));
 };
 const base64 = (blob) => new Promise((done, fail) => {
   const reader = new FileReader();
@@ -277,6 +325,7 @@ const base64 = (blob) => new Promise((done, fail) => {
 
 const startWork = (title, message) => {
   busy = true; $('see').hidden = $('done').hidden = true; $('meter').hidden = false;
+  $('rising').textContent = ''; drawModel($('rising'), 15, 2, 60);
   view('progress'); progress(title, message, 4); $('progress-title').focus();
 };
 // The website rebuilds after the save. published.json says which version of each building is live.

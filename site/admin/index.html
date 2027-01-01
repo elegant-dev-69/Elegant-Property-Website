@@ -10,8 +10,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Besley:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/css/styles.css?v=15">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="/css/styles.css?v=16">
+  <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body class="admin">
   <header class="site-header">
@@ -27,7 +27,9 @@
   <main>
     <noscript><p class="wrap section">This page needs JavaScript.</p></noscript>
 
-    <section class="wrap page" id="view-signin" hidden>
+    <section id="view-signin" hidden>
+      <div class="art" aria-hidden="true"><p>Trust the sign of elegance</p><div class="skyline" id="skyline"></div></div>
+      <div class="page">
       <h1>Sign in</h1>
       <p class="lede">This page changes the public website, so it opens only with an access key from the company’s GitHub account.</p>
       <form id="signin" novalidate>
@@ -48,10 +50,11 @@
         </ol>
         <p>Treat the key like a password. Anyone who has it can change the website. It lasts one year, and you can delete it on GitHub at any time.</p>
       </div>
+      </div>
     </section>
 
     <section class="wrap page" id="view-list" hidden>
-      <div class="bar"><h1>Buildings</h1><button type="button" class="button" id="add">Add a building</button></div>
+      <div class="bar"><div><h1>Buildings</h1><p id="count"></p></div><button type="button" class="button" id="add">Add a building</button></div>
       <p class="notice" id="list-notice" role="status" hidden></p>
       <ul class="rows" id="rows"></ul>
     </section>
@@ -61,6 +64,7 @@
       <h1 id="form-title">Add a building</h1>
       <p class="lede">Everything is required unless it says optional.</p>
       <form id="building" novalidate>
+        <div class="fields">
         <fieldset>
           <legend>The building</legend>
           <div class="two">
@@ -99,8 +103,8 @@
           <legend>Photos</legend>
           <div data-field="photos">
             <p class="hint">Up to 12. The first is the main photo, and the second sits beside the description. Large photos are made smaller for you.</p>
-            <ul class="shots" id="shots"></ul>
-            <label class="button button-dark pick" for="files">Choose photos</label><input id="files" type="file" accept="image/*" multiple>
+            <ul class="picks" id="shots"></ul>
+            <label class="pick" id="drop" for="files"><b>Choose photos</b><span>or drop them here</span></label><input id="files" type="file" accept="image/*" multiple>
             <p class="hint" id="photo-status" role="status"></p>
           </div>
         </fieldset>
@@ -118,23 +122,34 @@
           <p class="hint">The building always appears in the floor chart, the building cards, the gallery, the address lists and the enquiry form.</p>
         </fieldset>
 
-        <p class="hint">A draft gets its own page that only people with the link can find. It stays off the homepage, the lists, the gallery and Google until you publish it.</p>
-        <p class="notice" id="wording" role="status" hidden></p>
-        <p class="error" id="form-error" role="alert" hidden></p>
-        <div class="actions">
-          <button class="button" type="submit" id="publish">Publish to the website</button>
-          <button class="button button-dark" type="submit" id="draft" value="draft">Save as draft</button>
-          <button class="link" type="button" id="preview">Preview the page</button>
-          <button class="link danger" type="button" id="remove" hidden>Remove this building</button>
         </div>
+        <aside class="side" aria-label="Progress and publishing">
+          <div class="model" id="model" aria-hidden="true"></div>
+          <p class="side-name" id="side-name"></p>
+          <p class="side-size" id="side-size"></p>
+          <div class="filled"><i id="filled-bar"></i></div>
+          <p class="hint" id="filled"></p>
+          <p class="notice" id="wording" role="status" hidden></p>
+          <p class="error" id="form-error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="button" type="submit" id="publish">Publish to the website</button>
+            <button class="button button-dark" type="submit" id="draft" value="draft">Save as draft</button>
+            <button class="link" type="button" id="preview">Preview the page</button>
+            <button class="link danger" type="button" id="remove" hidden>Remove this building</button>
+          </div>
+          <p class="hint">A draft gets its own page that only people with the link can find. It stays off the homepage, the lists, the gallery and Google until you publish it.</p>
+        </aside>
       </form>
     </section>
 
     <section class="wrap page" id="view-progress" hidden>
+      <div class="model rising" id="rising" aria-hidden="true"></div>
+      <div>
       <h1 id="progress-title" tabindex="-1"></h1>
       <p class="lede" id="progress-text" role="status"></p>
       <div class="meter" id="meter" aria-hidden="true"><i></i></div>
       <div class="actions"><a class="button" id="see" hidden>See the page</a><button type="button" class="link" id="done" hidden>Back to all buildings</button></div>
+      </div>
     </section>
   </main>
 
@@ -148,6 +163,6 @@
     <div class="actions"><button type="button" class="button" id="remove-yes">Remove it</button><button type="button" class="link" id="remove-no">Keep it</button></div>
   </dialog>
 
-  <script type="module" src="admin.js?v=2"></script>
+  <script type="module" src="admin.js?v=3"></script>
 </body>
 </html>
