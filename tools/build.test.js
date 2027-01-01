@@ -37,7 +37,7 @@ test('a new building reaches every page', (t) => {
   const page = make(t, [sample()]);
   for (const f of ['index.html', '404.html', 'about/index.html', 'contact/index.html', 'gallery/index.html', 'buildings/index.html', 'buildings/aj-heights/index.html', 'buildings/abc-heights/index.html', 'sitemap.xml']) assert.match(page(f), /\/buildings\/abc-heights\//, f);
   const home = page('index.html');
-  for (const part of ['data-id="abc-heights"', 'id="panel-abc-heights"', 'Six Dhaka landmarks', 'The six buildings', 'Show 6 buildings', '<option>Banani</option>', 'Uttara and Banani', '<option>ABC Heights</option>']) assert.ok(home.includes(part), part);
+  for (const part of ['data-id="abc-heights"', 'id="panel-abc-heights"', 'The six buildings', 'Show 6 buildings', '<option>Banani</option>', 'Uttara and Banani', '<option>ABC Heights</option>']) assert.ok(home.includes(part), part);
   assert.doesNotMatch(home, /\bfive\b/i);
   assert.match(page('buildings/index.html'), /Six buildings in five parts of Dhaka/);
   assert.match(page('buildings/anj-heights/index.html'), /class="next" href="\/buildings\/abc-heights\/"/);

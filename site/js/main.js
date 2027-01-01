@@ -12,41 +12,28 @@
   toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 
-  // Hero photos: change when the line under a building name has filled
+  // Hero photos: one every seven seconds
   if ($('hero')) {
   const hero = $('hero'), slides = [...hero.querySelectorAll('.slides img')];
-  const stops = [...hero.querySelectorAll('.stop')], pause = hero.querySelector('.pause');
-  const now = hero.querySelector('.now');
-  let current = 0, wanted = 0;
+  const pause = hero.querySelector('.pause');
+  let current = 0, wanted = 0, playing = false, away = false, timer;
   const load = (img) => { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; } };
+  const wait = () => { clearTimeout(timer); if (playing && !away) timer = setTimeout(() => show(current + 1), 7000); };
   const show = async (n) => {
     wanted = n = (n + slides.length) % slides.length;
     load(slides[n]);
     try { await slides[n].decode(); } catch { /* show it anyway */ }
     if (wanted !== n || current === n) return;
     slides[current].classList.remove('on');
-    stops[current].removeAttribute('aria-current');
     slides[n].classList.add('on');
-    stops[n].setAttribute('aria-current', 'true');
-    now.innerHTML = stops[n].querySelector('b').outerHTML + stops[n].querySelector('span').outerHTML;
     current = n;
     load(slides[(n + 1) % slides.length]);
+    wait();
   };
-  const play = (on) => { hero.classList.toggle('playing', on); pause.textContent = on ? 'Pause' : 'Play'; };
-  stops.forEach((s, n) => {
-    s.addEventListener('click', () => { play(false); show(n); });
-    s.addEventListener('animationend', () => show(n + 1));
-  });
-  pause.addEventListener('click', () => play(!hero.classList.contains('playing')));
-  // Hold while the visitor points at, or tabs through, the hero's controls, or has scrolled past
-  const holds = new Set();
-  const hold = (why, on) => { holds[on ? 'add' : 'delete'](why); hero.classList.toggle('held', holds.size > 0); };
-  const reel = hero.querySelector('.stops');
-  reel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold('pointer', true); });
-  reel.addEventListener('pointerleave', () => hold('pointer', false));
-  reel.addEventListener('focusin', (e) => hold('focus', e.target.matches(':focus-visible')));
-  reel.addEventListener('focusout', () => hold('focus', false));
-  new IntersectionObserver(([e]) => hold('away', !e.isIntersecting)).observe(hero);
+  const play = (on) => { playing = on; pause.textContent = on ? 'Pause the photos' : 'Play the photos'; wait(); };
+  pause.addEventListener('click', () => play(!playing));
+  // Hold while the visitor has scrolled past
+  new IntersectionObserver(([e]) => { away = !e.isIntersecting; wait(); }).observe(hero);
   let startX = 0, startY = 0;
   hero.addEventListener('touchstart', (e) => { ({ clientX: startX, clientY: startY } = e.touches[0]); }, { passive: true });
   hero.addEventListener('touchend', (e) => {

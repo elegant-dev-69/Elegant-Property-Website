@@ -97,12 +97,9 @@ export const build = (root, out) => {
     [/Show 5 buildings/, `Show ${total} buildings`],
     areaNames,
     [/Office floors from 1,800 to 9,000 sft/, `Office floors from ${n(from)} to ${n(to)} sft`],
-    [/<h1>Five Dhaka/, `<h1>${Word(total)} Dhaka`],
     ...(extraAreas.length ? [before('<select id="f-area"', '</select>', extraAreas.map((a) => `<option>${a}</option>`).join(''))] : []),
     ...(slides.length ? [
       before('<div class="slides">', '\\n      </div>', slides.map((b) => '\n        ' + r.slide(b)).join('')),
-      [/<div class="stops">/, `<div class="stops" style="--n:${BUILT_IN + slides.length}">`],
-      before('<div class="stops"', '\\n        </div>', slides.map((b) => '\n          ' + r.stop(b)).join('')),
     ] : []),
     ...(scale > LARGEST ? [[/(data-id="[^"]+"[^>]*--w:)([\d.]+)%/g, (_, a, w) => `${a}${(w * LARGEST / scale).toFixed(1)}%`]] : []),
     [/<div class="towers">/, `<div class="towers many" style="--n:${total};--rise:${rise};--dig:${dig};--storey:${(Math.min(22, 440 / rise) / 16).toFixed(3)}rem">`],
