@@ -1,0 +1,73 @@
+{
+  "slug": "abc-heights-sample",
+  "name": "ABC Heights (Sample)",
+  "area": "Banani",
+  "address": "House 00, Road 00, Banani, Dhaka 1213",
+  "line": "A made-up building that shows how a new page looks.",
+  "heading": "This is where your heading goes",
+  "about": "This is a sample. ABC Heights does not exist, and every detail on this page is made up so that you can see where each answer in the form appears.\n\nUse this space to say who the building suits, what is nearby and what makes it stand out. Each new paragraph in the form becomes a paragraph here.",
+  "landmark": "Sample directions: beside the main road in Banani, near the bus stop.",
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Banani+Dhaka",
+  "mapEmbed": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3650.9!2d90.4043!3d23.794!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sbd",
+  "floors": 13,
+  "basements": 2,
+  "lifts": 4,
+  "sizeMin": 3500,
+  "sizeMax": 5200,
+  "features": [
+    "Central air conditioning",
+    "Full generator backup",
+    "Building management system",
+    "24-hour security and CCTV",
+    "High-speed lifts",
+    "Car parking",
+    "Reception lobby",
+    "Roof garden",
+    "Visitor parking"
+  ],
+  "hero": true,
+  "photos": [
+    {
+      "file": "6dcd7cfa4b",
+      "ext": "webp",
+      "widths": [
+        640,
+        1280,
+        1920
+      ],
+      "width": 1920,
+      "height": 965,
+      "alt": "Sample photo of an office tower at dusk",
+      "credit": "Main photo by Michael Moloney, CC0, Wikimedia Commons https://commons.wikimedia.org/wiki/File:White_office_building_(Unsplash).jpg"
+    },
+    {
+      "file": "9b8d36a6e5",
+      "ext": "webp",
+      "widths": [
+        640,
+        1280,
+        1920
+      ],
+      "width": 1920,
+      "height": 1280,
+      "alt": "Sample photo of a building front",
+      "credit": "Building front by Echo Grid, CC0, Wikimedia Commons https://commons.wikimedia.org/wiki/File:Gray_office_building_facade_(Unsplash).jpg"
+    },
+    {
+      "file": "db84bac7f6",
+      "ext": "webp",
+      "widths": [
+        640,
+        1280,
+        1920
+      ],
+      "width": 1920,
+      "height": 1440,
+      "alt": "Sample photo of a staircase seen from above",
+      "credit": "Staircase by Dmitri Popov, CC0, Wikimedia Commons https://commons.wikimedia.org/wiki/File:Staircase_and_mirror_walls_(Unsplash).jpg"
+    }
+  ],
+  "draft": true,
+  "created": "2027-01-01T09:28:18.526Z",
+  "updated": "2027-01-01T09:28:18.526Z"
+}
