@@ -309,6 +309,12 @@ footer .legal { flex: 1 0 100%; }
 .photo-row figure { flex: var(--r) 1 0; min-width: 0; }
 .photo-row img { width: 100%; height: 100%; max-height: 640px; object-fit: cover; object-position: 50% 20%; }
 
+.map-block { background: var(--glass); }
+.map-block .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 32px clamp(32px, 5vw, 72px); }
+.map-block address { margin-top: 18px; font-weight: 600; }
+.map-block p { margin-top: 8px; color: var(--soft); }
+.map-block div a { display: inline-block; margin-top: 14px; padding-block: 10px; font-weight: 600; }
+.map-block iframe { display: block; width: 100%; height: clamp(340px, 38vw, 480px); border: 0; background: #cfdfdc; }
 .visit { background: var(--red); }
 .visit .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 48px; padding-block: 52px; }
 .visit .hero-actions { margin-top: 12px; }
@@ -376,6 +382,7 @@ html:not(.js) .filters { display: none; }
   .entries li:nth-child(even) img { order: 0; }
   .places li { grid-template-columns: 1fr; }
   .photo-row { flex-direction: column; }
+  .map-block .wrap { grid-template-columns: minmax(0, 1fr); }
   .photo-row img { height: auto; }
   .photos li { max-width: none; }
 }
