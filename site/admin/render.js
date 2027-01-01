@@ -81,8 +81,6 @@ export const slide = (b) => {
   const p = b.photos[0];
   return `<img data-srcset="${esc(srcset(b, p))}" sizes="(min-width: 861px) 100vw, 130vw" width="${p.width}" height="${p.height}" alt="${esc(photoAlt(b, p))}" decoding="async">`;
 };
-export const stop = (b) =>
-  `<button type="button" class="stop" aria-label="Show ${esc(b.name)}, ${esc(b.area)}"><i></i><b>${esc(b.name)}</b><span>${esc(b.area)}</span></button>`;
 
 export const tower = (b, scale) => `<button class="tower" type="button" data-id="${b.slug}" data-area="${esc(b.area)}" data-sizes="${sizeGroups(b)}" aria-pressed="false" aria-controls="panel-${b.slug}" style="--w:${(100 * largest(b) / scale).toFixed(1)}%;--up:${storeys(b)};--down:${b.basements}">
             <span class="above"><span class="bars"></span></span><span class="below"><span class="bars"></span></span>

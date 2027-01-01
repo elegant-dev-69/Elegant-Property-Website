@@ -88,28 +88,12 @@ nav .button { min-height: 3rem; padding-inline: 1.25rem; font-size: 1rem; }
 .slides .s-et-front { object-position: 50% 0; }
 .hero > .wrap { position: relative; z-index: 1; }
 /* As on the building pages, the text stands on white so that it is readable on any photo */
-.hero > .wrap:not(.reel) { width: auto; max-width: min(26.5rem, 50%); margin: auto auto 0 var(--gutter); padding: 1.75rem 2.25rem 1.5rem; background: #fff; }
+.hero > .wrap { width: auto; max-width: min(26.5rem, 50%); margin: auto auto 0 var(--gutter); padding: 1.75rem 2.25rem 1.5rem; background: #fff; }
 .dark.hero :focus-visible { outline-color: var(--teal); }
 
-/* Building names under the hero photo: each line fills while its photo shows */
-.reel { display: flex; align-items: flex-end; gap: 1.75rem; padding-block: .625rem .875rem; background: #fff; }
-html:not(.js) .reel { display: none; }
-.stops { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 1.25rem; flex: 1; align-items: start; }
-.reel button { border: 0; background: none; color: var(--ink); font: 400 .9375rem/1.35 var(--text); text-align: left; cursor: pointer; }
-.reel .stop { padding: .625rem 0; }
-.stop b { transition: color .2s; }
-.stop:hover b { color: var(--red); }
-.stop i { display: block; height: 2px; margin-bottom: .6875rem; background: #b9cbc9; }
-.stop i::before { content: ""; display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
-.stop b, .now b { display: block; font: 600 clamp(.9375rem, 1.25vw, 1.125rem)/1.3 var(--display); }
-.stop span, .now span { color: var(--soft); }
-.stop:hover i { background: var(--teal); }
-.stop[aria-current] i::before { transform: none; }
-.playing .stop[aria-current] i::before { animation: fill 7s linear; }
-.held .stop i::before { animation-play-state: paused !important; }
-@keyframes fill { from { transform: scaleX(0); } }
-.now { display: none; }
-.reel .pause { min-width: 4rem; min-height: 2.75rem; margin-bottom: .625rem; padding: 0; font-weight: 600; text-align: right; text-decoration: underline 1px; text-underline-offset: .3125rem; }
+/* The photos change by themselves. This button appears when it is reached with the Tab key. */
+.pause { position: absolute; z-index: 2; top: 1rem; right: var(--gutter); padding: .75rem 1.25rem; border: 0; background: #fff; color: var(--ink); font: 600 1rem var(--text); cursor: pointer; }
+.pause:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .hero h1 { font-size: clamp(2.375rem, 4.2vw, 3.375rem); }
 .hero p { max-width: 25em; margin-top: 1rem; text-wrap: balance; font-size: 1.1875rem; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 1.375rem; }
@@ -271,16 +255,7 @@ footer .wrap > p { color: var(--soft); }
   .hero { min-height: 0; }
   .slides { position: relative; inset: auto; height: clamp(14.125rem, 58vw, 32.5rem); }
   .slides img { object-position: 54% 12%; }
-  .hero > .wrap:not(.reel) { order: 2; max-width: none; margin: 0; padding: .875rem var(--gutter) 2rem; }
-  .js .reel { display: block; order: 1; padding-bottom: 0; }
-  .stops { gap: .5rem; }
-  .reel .stop { min-height: 2.75rem; padding: 1.25rem 0; }
-  .stop i { margin: 0; }
-  .stop b, .stop span { display: none; }
-  .reel-end { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .reel-end { margin-top: -.5rem; }
-  .now { display: block; font-size: .9375rem; line-height: 1.35; }
-  .reel .pause { margin: 0; }
+  .hero > .wrap { order: 2; max-width: none; margin: 0; padding: .875rem var(--gutter) 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .slides img, .slides img.on { transform: none; transition: none; } }
