@@ -416,3 +416,5 @@ html:not(.js) .filters { display: none; }
 .towers.many .tower:last-child .floors i::after { right: calc(100% + 6px); left: auto; transform: translate(14px, -50%); }
 .towers.many .tower:last-child .floors i:hover::after { transform: translate(0, -50%); }
 .story.alone { grid-template-columns: minmax(0, 1fr); }
+.credits { margin-top: -24px; padding-bottom: 40px; color: var(--soft); font-size: 15px; }
+.draft-note { padding: 12px var(--gutter); background: #fff3d6; font-weight: 600; text-align: center; }

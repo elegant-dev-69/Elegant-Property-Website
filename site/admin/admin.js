@@ -77,7 +77,7 @@ const showList = (notice) => {
   current = null; dirty = false;
   say($('list-notice'), notice);
   const title = (slug) => slug.split('-').map((w) => w === 'aj' || w === 'anj' ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
-  $('rows').innerHTML = added.map((b, i) => `<li><div><b>${esc(b.name)}</b><span>${esc(b.area)}. ${floorsText(b)}, ${sizeText(b).toLowerCase()}.</span></div><a href="/buildings/${esc(b.slug)}/" target="_blank" rel="noopener">See page</a><button type="button" class="link" data-edit="${i}">Edit</button></li>`).join('') +
+  $('rows').innerHTML = added.map((b, i) => `<li><div><b>${esc(b.name)}</b>${b.draft ? '<span class="tag">Draft</span>' : ''}<span>${esc(b.area)}. ${floorsText(b)}, ${sizeText(b).toLowerCase()}.</span></div><a href="/buildings/${esc(b.slug)}/" target="_blank" rel="noopener">See page</a><button type="button" class="link" data-edit="${i}">Edit</button></li>`).join('') +
     builtIn.map((s) => `<li><div><b>${esc(title(s))}</b><span>Part of the original site, so it cannot be edited here.</span></div><a href="/buildings/${esc(s)}/" target="_blank" rel="noopener">See page</a></li>`).join('');
   view('list');
 };
@@ -124,7 +124,8 @@ const showForm = (b) => {
   current = b; dirty = false;
   $('building').reset();
   $('form-title').textContent = b ? `Edit ${b.name}` : 'Add a building';
-  $('publish').textContent = b ? 'Publish the changes' : 'Publish to the website';
+  $('draft').textContent = b && !b.draft ? 'Change to a draft' : 'Save as draft';
+  $('publish').textContent = b && !b.draft ? 'Publish the changes' : 'Publish to the website';
   $('remove').hidden = !b;
   [...TEXT, ...NUMBERS].forEach((id) => { $(id).value = b?.[id] ?? ''; });
   const features = b?.features || [];
@@ -194,9 +195,10 @@ const drawPhotos = () => {
   $('shots').innerHTML = photos.map((p, i) => `<li data-i="${i}"><img src="${esc(photoUrl({ slug: current?.slug }, p, 640))}" alt="">
     <div><label for="alt-${i}">${i === 0 ? 'Main photo' : `Photo ${i + 1}`}: what does it show? <span>optional</span></label>
     <input id="alt-${i}" maxlength="200" value="${esc(p.alt)}" placeholder="The front of the building at night">
+    <label for="credit-${i}">Photo credit <span>optional</span></label><input id="credit-${i}" data-key="credit" maxlength="300" value="${esc(p.credit)}" placeholder="Only if someone else took it: name, licence and web address">
     <div class="tools"><button type="button" class="link" data-do="first"${i ? '' : ' disabled'}>Make main</button><button type="button" class="link" data-do="up"${i ? '' : ' disabled'}>Move up</button><button type="button" class="link" data-do="down"${i < photos.length - 1 ? '' : ' disabled'}>Move down</button><button type="button" class="link danger" data-do="cut">Remove</button></div></div></li>`).join('');
 };
-$('shots').addEventListener('input', (e) => { photos[e.target.closest('li').dataset.i].alt = e.target.value; });
+$('shots').addEventListener('input', (e) => { photos[e.target.closest('li').dataset.i][e.target.dataset.key || 'alt'] = e.target.value; });
 $('shots').addEventListener('click', (e) => {
   const action = e.target.closest('[data-do]')?.dataset.do;
   if (!action) return;
@@ -233,7 +235,7 @@ const shrink = async (file) => {
 $('files').addEventListener('change', async (e) => {
   const files = [...e.target.files], failed = [], target = current;
   e.target.value = '';
-  $('publish').disabled = true;
+  $('publish').disabled = $('draft').disabled = true;
   for (const [i, file] of files.entries()) {
     if (photos.length >= 12) { failed.push('Only 12 photos fit, so the rest were left out.'); break; }
     $('photo-status').textContent = `Preparing photo ${i + 1} of ${files.length}…`;
@@ -244,7 +246,7 @@ $('files').addEventListener('change', async (e) => {
     } catch { failed.push(`“${file.name}” could not be opened. Save it as a JPG and try again.`); }
   }
   $('photo-status').textContent = failed.join(' ');
-  $('publish').disabled = false;
+  $('publish').disabled = $('draft').disabled = false;
 });
 
 // ---- Preview
@@ -307,9 +309,10 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy || $('publish').disabled) return;
   const b = read();
+  b.draft = e.submitter?.value === 'draft';
   if (!check(b)) return;
   const now = new Date().toISOString(), old = current;
-  startWork(`Publishing ${b.name}`, 'Saving the photos…');
+  startWork(b.draft ? `Saving ${b.name} as a draft` : `Publishing ${b.name}`, 'Saving the photos…');
   try {
     const uploads = photos.filter((p) => p.blobs).flatMap((p) => p.widths.map((w) => [p, w]));
     const changes = [];
@@ -318,14 +321,14 @@ form.addEventListener('submit', async (e) => {
       const blob = await api('/git/blobs', { method: 'POST', body: { content: await base64(p.blobs[w]), encoding: 'base64' } });
       changes.push(entry(`site/assets/img/buildings/${b.slug}/${p.file}-${w}.${p.ext}`, blob.sha));
     }
-    const saved = { ...b, photos: photos.map(({ file, ext, widths, width, height, alt }) => ({ file, ext, widths, width, height, alt: (alt || '').trim() })), created: old?.created || now, updated: now };
+    const saved = { ...b, photos: photos.map(({ file, ext, widths, width, height, alt, credit }) => ({ file, ext, widths, width, height, alt: (alt || '').trim(), credit: (credit || '').trim() })), created: old?.created || now, updated: now };
     if (old) { const kept = new Set(photoFiles(saved)); photoFiles(old).filter((f) => !kept.has(f)).forEach((f) => changes.push(entry(f, null))); }
     changes.push({ path: `data/buildings/${b.slug}.json`, mode: '100644', type: 'blob', content: JSON.stringify(saved, null, 2) + '\n' });
     progress('', 'Saving the details…', 54);
-    await commit(`${old ? 'Update' : 'Add'} ${b.name} from the admin page`, changes);
+    await commit(`${old ? 'Update' : 'Add'} ${b.name}${b.draft ? ' as a draft' : ''} from the admin page`, changes);
     dirty = false; busy = false;
     added = old ? added.map((a) => a.slug === b.slug ? saved : a) : [...added, saved];
-    if (await untilLive(b.slug, now)) finish(`${b.name} is live`, 'It is on its own page, the homepage, the buildings page, the gallery and the contact form.', b.slug);
+    if (await untilLive(b.slug, now)) finish(...(b.draft ? [`${b.name} is saved as a draft`, 'Its page is ready, and nothing else on the website mentions it.', b.slug] : [`${b.name} is live`, 'It is on its own page, the homepage, the buildings page, the gallery and the contact form.', b.slug]));
     else finish(`${b.name} is saved`, SLOW);
   } catch (error) { failed(error); }
 });

@@ -60,10 +60,11 @@ export const problems = (b) => {
   need(!embed || (/^https:\/\/www\.google\.com\/maps\/embed\?pb=[^\s"'<>]+$/.test(embed) && embed.length < 2500), 'mapEmbed', 'Paste the code from Google Maps: Share, then “Embed a map”, then “Copy HTML”. Or leave this empty.');
   const zoom = Number((/!1d([\d.]+)/.exec(embed) || [])[1]);
   need(!(zoom > 40000), 'mapEmbed', 'This map is zoomed out too far to show the building. Zoom in to street level in Google Maps and copy the code again, or leave this empty.');
+  need(b.draft === undefined || typeof b.draft === 'boolean', 'name', 'The draft setting could not be read.');
   need(Array.isArray(b.photos) && b.photos.length > 0 && b.photos.length <= 12, 'photos', 'Add between 1 and 12 photos.');
   (b.photos || []).forEach((p) => need(
     /^[a-z0-9-]+$/.test(p.file) && /^(webp|jpg)$/.test(p.ext) && Array.isArray(p.widths) && p.widths.length > 0 &&
-    p.widths.every((w) => isInt(w, 1, 1920)) && isInt(p.width, 1, 1920) && isInt(p.height, 1, 8000) && optional(p.alt, 200),
+    p.widths.every((w) => isInt(w, 1, 1920)) && isInt(p.width, 1, 1920) && isInt(p.height, 1, 8000) && optional(p.alt, 200) && optional(p.credit, 300),
     'photos', 'One of the photos could not be read. Remove it and add it again.'));
   return out;
 };
@@ -131,6 +132,16 @@ export const placeSchema = (b) => ({
 // "<" is escaped so that no text can close the script element
 export const json = (data) => JSON.stringify(data, null, 1).replace(/</g, '\\u003c');
 
+// A credit may hold one web address, which becomes its link
+const credit = (text) => {
+  const url = /https:\/\/[^\s"<>]+/.exec(text)?.[0], words = text.replace(url || '', '').trim();
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(words || url)}</a>` : esc(words);
+};
+const credits = (b) => {
+  const list = [...new Set(b.photos.map((p) => p.credit?.trim()).filter(Boolean))];
+  return list.length ? `<p class="wrap credits">${list.map(credit).join('. ')}</p>` : '';
+};
+
 const figure = (b, p) => `<figure style="--r:${(p.width / p.height).toFixed(3)}">${img(b, p, '(min-width: 861px) 60vw, 100vw')}</figure>`;
 
 // One building page. `shell` is an existing building page, which supplies the header and footer.
@@ -143,7 +154,7 @@ export const buildingPage = (shell, b, next) => {
   for (let i = 0; i < rest.length; i += 3) rows.push(rest.slice(i, i + 3));
   const schema = { '@context': 'https://schema.org', '@graph': [placeSchema(b), { '@type': 'BreadcrumbList', itemListElement:
     [['Home', `${ORIGIN}/`], ['Buildings', `${ORIGIN}/buildings/`], [b.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] };
-  const main = `<main id="main">
+  const main = `<main id="main">${b.draft ? '\n    <p class="draft-note">Draft. This page is not listed on the website, and only people with its link can find it.</p>' : ''}
     <section class="page-hero dark">
       ${img(b, lead, '(min-width: 861px) 60vw, 130vw', 'fetchpriority="high" style="object-position: 50% 20%"')}
       <div class="wrap">
@@ -171,6 +182,7 @@ export const buildingPage = (shell, b, next) => {
       ${second ? `<figure>${img(b, second, '(min-width: 861px) 45vw, 100vw')}${second.alt?.trim() ? `<figcaption>${esc(second.alt)}</figcaption>` : ''}</figure>` : ''}
     </section>
     ${rows.map((r) => `<section class="wrap photo-row" aria-label="Photos">${r.map((p) => figure(b, p)).join('')}</section>`).join('\n    ')}
+    ${credits(b)}
 
     <section class="map-block" aria-labelledby="map-title">
       <div class="wrap section">
@@ -197,7 +209,8 @@ export const buildingPage = (shell, b, next) => {
     [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(about)}">`],
     [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`],
     [/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${share}">`],
-    [/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${json(schema)}\n  </script>`],
+    [/<script type="application\/ld\+json">[\s\S]*?<\/script>/, b.draft ? '' : `<script type="application/ld+json">\n${json(schema)}\n  </script>`],
+    ...(b.draft ? [[/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, nofollow">']] : []),
     [/<main id="main">[\s\S]*<\/main>/, main],
   ];
   return edits.reduce((html, [from, to]) => swap(html, from, to), shell);

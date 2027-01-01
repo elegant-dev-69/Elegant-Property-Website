@@ -47,6 +47,18 @@ test('a new building reaches every page', (t) => {
   assert.deepEqual(JSON.parse(page('admin/published.json')), { 'abc-heights': '2027-01-02T00:00:00Z' });
 });
 
+test('a draft has a page that nothing else mentions', (t) => {
+  const page = make(t, [sample({ draft: true, photos: [{ ...sample().photos[0], credit: 'Photo by A <b>, CC BY 4.0 https://example.org/a?b=1&c=2' }] })]);
+  assert.equal(page('index.html'), readFileSync(join(repo, 'site/index.html'), 'utf8'));
+  for (const f of ['buildings/index.html', 'gallery/index.html', 'contact/index.html', 'about/index.html', '404.html', 'sitemap.xml', 'buildings/anj-heights/index.html']) assert.doesNotMatch(page(f), /abc-heights|ABC Heights/, f);
+  const html = page('buildings/abc-heights/index.html');
+  assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.match(html, /class="draft-note"/);
+  assert.doesNotMatch(html, /ld\+json|<b>,/);
+  assert.match(html, /<a href="https:\/\/example\.org\/a\?b=1&#38;c=2"/);
+  assert.deepEqual(Object.keys(JSON.parse(page('admin/published.json'))), ['abc-heights']);
+});
+
 test('a building larger than the rest rescales the chart and corrects the claims', (t) => {
   const home = make(t, [sample({ sizeMin: 1000, sizeMax: 18000, floors: 24 })])('index.html');
   assert.match(home, /data-id="aj-heights"[^>]*--w:50\.0%/);

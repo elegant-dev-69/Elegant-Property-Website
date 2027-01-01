@@ -40,9 +40,24 @@ export const build = (root, out) => {
   rmSync(out, { recursive: true, force: true });
   cpSync(site, out, { recursive: true });
   const builtIn = readdirSync(join(site, 'buildings'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  const added = readBuildings(join(root, 'data/buildings'), builtIn);
-  writeFileSync(join(out, 'admin/published.json'), JSON.stringify(Object.fromEntries(added.map((b) => [b.slug, b.updated]))));
-  if (!added.length) return added;
+  const saved = readBuildings(join(root, 'data/buildings'), builtIn);
+  const added = saved.filter((b) => !b.draft), drafts = saved.filter((b) => b.draft);
+  writeFileSync(join(out, 'admin/published.json'), JSON.stringify(Object.fromEntries(saved.map((b) => [b.slug, b.updated]))));
+
+  const writePage = (shell, b, next) => {
+    const dir = join(out, 'buildings', b.slug);
+    mkdirSync(dir, { recursive: true });
+    for (const p of b.photos) for (const w of p.widths) {
+      if (!existsSync(join(out, r.photoPath(b, p, w)))) throw new Error(`${b.slug}: the photo ${r.photoPath(b, p, w)} is missing`);
+    }
+    writeFileSync(join(dir, 'index.html'), r.buildingPage(shell, b, next));
+  };
+  const nextPattern = /<a class="next"[\s\S]*?<\/span><\/a>/;
+  const last = () => readFileSync(join(out, 'buildings/anj-heights/index.html'), 'utf8');
+  const first = nextPattern.exec(last())[0];
+  // A draft has a page, and nothing else on the site mentions it
+  const writeDrafts = () => drafts.forEach((b) => writePage(last(), b, first));
+  if (!added.length) { writeDrafts(); return saved; }
 
   const edit = (file, edits) => {
     const path = join(out, file);
@@ -121,24 +136,16 @@ export const build = (root, out) => {
   if (scale > LARGEST) for (const p of ['index.html', 'buildings/index.html', 'buildings/aj-heights/index.html']) edit(p, [[/Our largest floors/g, 'Large floors']]);
 
   // "Next building" runs through the new buildings before it returns to the first one
-  const shell = readFileSync(join(out, 'buildings/anj-heights/index.html'), 'utf8');
-  const nextPattern = /<a class="next"[\s\S]*?<\/span><\/a>/;
-  const first = nextPattern.exec(shell)[0];
+  const shell = last();
   edit('buildings/anj-heights/index.html', [[nextPattern, () => r.nextLink(added[0])]]);
-  added.forEach((b, i) => {
-    const dir = join(out, 'buildings', b.slug);
-    mkdirSync(dir, { recursive: true });
-    for (const p of b.photos) for (const w of p.widths) {
-      if (!existsSync(join(out, r.photoPath(b, p, w)))) throw new Error(`${b.slug}: the photo ${r.photoPath(b, p, w)} is missing`);
-    }
-    writeFileSync(join(dir, 'index.html'), r.buildingPage(shell, b, added[i + 1] ? r.nextLink(added[i + 1]) : first));
-  });
+  added.forEach((b, i) => writePage(shell, b, added[i + 1] ? r.nextLink(added[i + 1]) : first));
+  writeDrafts();
   edit('sitemap.xml', [before('<urlset', '</urlset>', all((b) => `  <url>\n    <loc>${r.ORIGIN}/buildings/${b.slug}/</loc>\n    <lastmod>${String(b.updated).slice(0, 10)}</lastmod>\n  </url>\n`))]);
-  return added;
+  return saved;
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const added = build(root, join(root, 'dist'));
-  console.log(`Built dist/ with ${added.length} added building(s)${added.length ? ': ' + added.map((b) => b.slug).join(', ') : ''}.`);
+  console.log(`Built dist/ with ${added.length} added building(s)${added.length ? ': ' + added.map((b) => b.slug + (b.draft ? ' (draft)' : '')).join(', ') : ''}.`);
 }
