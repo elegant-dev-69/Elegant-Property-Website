@@ -1,9 +1,9 @@
 {
   "slug": "abc-heights-sample",
-  "name": "ABC Heights (Sample)",
+  "name": "ABC Heights",
   "area": "Banani",
   "address": "House 00, Road 00, Banani, Dhaka 1213",
-  "line": "A made-up building that shows how a new page looks.",
+  "line": "A sample building in Banani.",
   "heading": "This is where your heading goes",
   "about": "This is a sample. ABC Heights does not exist, and every detail on this page is made up so that you can see where each answer in the form appears.\n\nUse this space to say who the building suits, what is nearby and what makes it stand out. Each new paragraph in the form becomes a paragraph here.",
   "landmark": "Sample directions: beside the main road in Banani, near the bus stop.",
@@ -69,5 +69,5 @@
   ],
   "draft": true,
   "created": "2027-01-01T09:28:18.526Z",
-  "updated": "2027-01-01T09:28:18.526Z"
+  "updated": "2027-01-01T09:45:00.000Z"
 }
