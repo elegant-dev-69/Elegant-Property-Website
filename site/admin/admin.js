@@ -3,7 +3,7 @@
 // and the deploy workflow then rebuilds the website (see tools/build.js).
 import { buildingPage, esc, floorsText, nextLink, photoUrl, problems, readEmbed, sizeText, slugOf } from './render.js';
 
-const OWNER = 'elegant-dev-69', REPO = 'elegant-property-website', BRANCH = 'main';
+const OWNER = 'elegant-dev-69', REPO = 'Elegant-Property-Website', BRANCH = 'main';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`, KEY = 'elegant-admin-key';
 const COMMON = ['Central air conditioning', 'Full generator backup', 'Building management system', '24-hour security and CCTV', 'High-speed lifts', 'Car parking', 'Reception lobby', 'Prayer room', 'RAJUK-approved'];
 const $ = (id) => document.getElementById(id);
