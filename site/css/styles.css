@@ -277,16 +277,14 @@ footer .legal { flex: 1 0 100%; }
 .page-top h1 { max-width: 11em; }
 .page-top p { max-width: 34em; margin-top: 1.25rem; color: #d5e6e4; font-size: 1.1875rem; }
 
-.page-hero { position: relative; display: flex; align-items: flex-end; min-height: clamp(28.75rem, 72svh, 45rem); overflow: hidden; background: #061416; }
-.page-hero > img {
-  position: absolute; top: 0; right: 0; width: 66%; height: 100%; object-fit: cover;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%);
-}
-.page-hero .wrap { position: relative; padding-block: 2rem clamp(2.25rem, 5vw, 4rem); }
-.page-hero h1 { max-width: 5.2em; }
-.page-hero .long { max-width: 7em; }
-.page-hero p { max-width: 21em; margin-top: 1.125rem; font-size: 1.25rem; }
-.page-hero address { max-width: 22em; margin-top: .5rem; color: #c9dcda; }
+/* The photo fills the banner and the text stands on white, so it is readable on any photo */
+.page-hero { position: relative; display: flex; align-items: flex-end; min-height: clamp(28.75rem, 76svh, 48rem); overflow: hidden; background: var(--glass); color: var(--ink); }
+.page-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-hero .wrap { position: relative; width: auto; min-width: min(24rem, 40%); max-width: min(34rem, 50%); margin-left: var(--gutter); padding: 1.25rem 2.5rem 2rem; background: #fff; }
+.page-hero h1 { max-width: none; font-size: clamp(2.5rem, 4.2vw, 3.75rem); }
+.page-hero p { max-width: 21em; margin-top: .75rem; font-size: 1.25rem; }
+.page-hero address { max-width: 22em; margin-top: .5rem; color: var(--soft); }
+.dark.page-hero :focus-visible { outline-color: var(--teal); }
 .back { display: inline-block; margin-bottom: 1rem; padding-block: .625rem; font-weight: 600; }
 
 .facts { background: var(--glass); }
@@ -374,9 +372,9 @@ html:not(.js) .filters { display: none; }
 .enquire h1 + p { max-width: 28em; margin-block: 1.125rem 2rem; font-size: 1.125rem; }
 
 @media (max-width: 860px) {
-  .page-hero { display: block; min-height: 0; }
-  .page-hero > img { position: static; width: 100%; height: clamp(16.25rem, 72vw, 32.5rem); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-  .page-hero .wrap { padding-block: .5rem 2.25rem; }
+  .page-hero { display: block; min-height: 0; background: #fff; }
+  .page-hero > img { position: static; height: clamp(16.25rem, 72vw, 32.5rem); }
+  .page-hero .wrap { max-width: none; margin-left: 0; padding: .5rem var(--gutter) 2.25rem; }
   .back { margin-bottom: .25rem; }
   .facts .wrap { align-items: flex-start; }
   .stack { flex-basis: 5.25rem; }

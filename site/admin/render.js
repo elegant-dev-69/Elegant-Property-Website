@@ -156,7 +156,7 @@ export const buildingPage = (shell, b, next) => {
     [['Home', `${ORIGIN}/`], ['Buildings', `${ORIGIN}/buildings/`], [b.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] };
   const main = `<main id="main">${b.draft ? '\n    <p class="draft-note">Draft. This page is not listed on the website, and only people with its link can find it.</p>' : ''}
     <section class="page-hero dark">
-      ${img(b, lead, '(min-width: 861px) 60vw, 130vw', 'fetchpriority="high" style="object-position: 50% 20%"')}
+      ${img(b, lead, '(min-width: 861px) 100vw, 130vw', 'fetchpriority="high" style="object-position: 50% 20%"')}
       <div class="wrap">
         <a class="back" href="/buildings/">All buildings</a>
         <h1>${esc(b.name)}</h1>
