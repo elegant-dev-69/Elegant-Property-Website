@@ -48,9 +48,8 @@ export const build = (root, out) => {
     const path = join(out, file);
     let html = readFileSync(path, 'utf8');
     for (const [from, to] of edits) {
-      const next = html.replace(from, to);
-      if (next === html) throw new Error(`site/${file}: nothing matches ${from}`);
-      html = next;
+      if (html.search(from) < 0) throw new Error(`site/${file}: nothing matches ${from}`);
+      html = html.replace(from, to);
     }
     writeFileSync(path, html);
   };

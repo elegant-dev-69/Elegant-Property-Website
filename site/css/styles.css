@@ -165,6 +165,7 @@ html:not(.js) .reel { display: none; }
 .wide { grid-column: span 7; }
 .mid { grid-column: span 5; }
 .full { grid-column: 1 / -1; }
+.full img { object-position: 50% 25%; }
 .third { grid-column: span 4; }
 .third img { height: clamp(300px, 32vw, 430px); }
 .top img { object-position: 50% 30%; }
