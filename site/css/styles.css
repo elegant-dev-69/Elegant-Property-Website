@@ -66,10 +66,9 @@ nav .button { min-height: 3rem; padding-inline: 1.25rem; font-size: 1rem; }
 .nav-toggle { display: none; min-height: 2.75rem; padding: 0 1rem; border: 0; background: var(--red); color: #fff; font: 600 1rem var(--text); cursor: pointer; }
 
 /* Hero and search: header, hero and search fill one screen on a computer */
-.hero { position: relative; display: flex; flex-direction: column; min-height: clamp(25rem, calc(100svh - 13.5625rem), 48.75rem); overflow: hidden; background: #061416; }
+.hero { position: relative; display: flex; flex-direction: column; min-height: clamp(25rem, calc(100svh - 13.5625rem), 48.75rem); overflow: hidden; background: #fff; color: var(--ink); }
 .slides {
-  position: absolute; top: 0; right: 0; width: 66%; height: 100%; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%);
+  position: absolute; inset: 0; overflow: hidden;
 }
 .slides img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%;
@@ -80,29 +79,30 @@ nav .button { min-height: 3rem; padding-inline: 1.25rem; font-size: 1rem; }
 .slides img:first-child { filter: brightness(1.2); }
 .slides .s-anj-night-wide { filter: brightness(1.25); object-position: 50% 0; }
 .slides .s-et-front { object-position: 50% 0; }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 11.875rem; background: linear-gradient(0deg, rgb(6 20 22 / .94), rgb(6 20 22 / .8) 45%, rgb(6 20 22 / 0)); pointer-events: none; }
 .hero > .wrap { position: relative; z-index: 1; }
-.hero > .wrap:not(.reel) { margin-block: auto; padding-block: 1.5rem 1rem; }
+/* As on the building pages, the text stands on white so that it is readable on any photo */
+.hero > .wrap:not(.reel) { width: auto; max-width: min(26.5rem, 50%); margin: auto auto 0 var(--gutter); padding: 1.5rem 2rem 1.25rem; background: #fff; }
+.dark.hero :focus-visible { outline-color: var(--teal); }
 
 /* Building names under the hero photo: each line fills while its photo shows */
-.reel { display: flex; align-items: flex-end; gap: 1.75rem; padding-bottom: .875rem; }
+.reel { display: flex; align-items: flex-end; gap: 1.75rem; padding-block: .625rem .875rem; background: #fff; }
 html:not(.js) .reel { display: none; }
 .stops { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 1.25rem; flex: 1; align-items: start; }
-.reel button { border: 0; background: none; color: #fff; font: 400 .9375rem/1.35 var(--text); text-align: left; cursor: pointer; }
+.reel button { border: 0; background: none; color: var(--ink); font: 400 .9375rem/1.35 var(--text); text-align: left; cursor: pointer; }
 .reel .stop { padding: .625rem 0; }
-.stop i { display: block; height: 2px; margin-bottom: .6875rem; background: rgb(255 255 255 / .38); }
-.stop i::before { content: ""; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.stop i { display: block; height: 2px; margin-bottom: .6875rem; background: #b9cbc9; }
+.stop i::before { content: ""; display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
 .stop b, .now b { display: block; font: 600 clamp(.9375rem, 1.25vw, 1.125rem)/1.3 var(--display); }
-.stop span, .now span { color: #d3e2e0; }
-.stop:hover i { background: rgb(255 255 255 / .75); }
+.stop span, .now span { color: var(--soft); }
+.stop:hover i { background: var(--teal); }
 .stop[aria-current] i::before { transform: none; }
 .playing .stop[aria-current] i::before { animation: fill 7s linear; }
 .held .stop i::before { animation-play-state: paused !important; }
 @keyframes fill { from { transform: scaleX(0); } }
 .now { display: none; }
 .reel .pause { min-width: 4rem; min-height: 2.75rem; margin-bottom: .625rem; padding: 0; font-weight: 600; text-align: right; text-decoration: underline 1px; text-underline-offset: .3125rem; }
-.hero h1 { font-size: clamp(2.5rem, min(5.4vw, 9.6svh), 4.75rem); }
-.hero p { max-width: 25em; margin-top: 1rem; text-wrap: balance; color: #e4efee; font-size: 1.1875rem; }
+.hero h1 { font-size: clamp(2.375rem, 4.2vw, 3.375rem); }
+.hero p { max-width: 25em; margin-top: 1rem; text-wrap: balance; font-size: 1.1875rem; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 1.375rem; }
 .hero-actions a:not(.button) { padding-block: .75rem; font-weight: 600; }
 .search { background: var(--red); }
@@ -217,17 +217,14 @@ footer .wrap > p { color: var(--soft); }
 .footer-brand { color: var(--red); font: 700 1.375rem/1.4 var(--display); }
 
 @media (min-width: 861px) and (max-height: 800px), (min-width: 1600px) and (max-height: 1040px) {
-  .slides { width: 60%; }
   .hero p { max-width: 28em; }
-  .hero h1 { max-width: 12em; font-size: clamp(2.375rem, 4.2vw, 3.375rem); }
+  .hero h1 { max-width: 12em; }
 }
 
 @media (min-width: 861px) and (max-width: 1160px) {
   nav { gap: 1.375rem; }
   nav a { white-space: nowrap; }
   .hero h1 { max-width: 7.4em; }
-  .hero p { max-width: 19em; font-size: 1.125rem; }
-  .slides { width: 62%; }
 }
 
 @media (max-width: 860px) {
@@ -241,10 +238,9 @@ footer .wrap > p { color: var(--soft); }
   .wide, .mid, .third { grid-column: 1 / -1; }
   .card img { height: clamp(18.75rem, 62vw, 35rem); }
   .hero { min-height: 0; }
-  .hero::after { content: none; }
-  .slides { position: relative; width: 100%; height: clamp(14.125rem, 58vw, 32.5rem); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .slides { position: relative; inset: auto; height: clamp(14.125rem, 58vw, 32.5rem); }
   .slides img { object-position: 54% 12%; }
-  .hero > .wrap:not(.reel) { order: 2; margin: 0 auto; padding-block: .875rem 2rem; }
+  .hero > .wrap:not(.reel) { order: 2; max-width: none; margin: 0; padding: .875rem var(--gutter) 2rem; }
   .js .reel { display: block; order: 1; padding-bottom: 0; }
   .stops { gap: .5rem; }
   .reel .stop { min-height: 2.75rem; padding: 1.25rem 0; }
@@ -272,10 +268,11 @@ footer .wrap > div { flex: 1 1 15rem; }
 footer .wrap > div p + p, footer address + p { margin-top: .5rem; }
 footer .legal { flex: 1 0 100%; }
 
-.page-top { background: var(--teal); }
-.page-top .wrap { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(2.75rem, 5vw, 4.5rem); }
+.page-top { background: var(--glass); color: var(--ink); }
+.dark.page-top :focus-visible { outline-color: var(--teal); }
+.page-top .wrap { padding-block: clamp(2.75rem, 5vw, 4.5rem) clamp(2.25rem, 4vw, 3.5rem); }
 .page-top h1 { max-width: 11em; }
-.page-top p { max-width: 34em; margin-top: 1.25rem; color: #d5e6e4; font-size: 1.1875rem; }
+.page-top p { max-width: 34em; margin-top: 1rem; color: var(--soft); font-size: 1.1875rem; }
 
 /* The photo fills the banner and the text stands on white, so it is readable on any photo */
 .page-hero { position: relative; display: flex; align-items: flex-end; min-height: clamp(28.75rem, 76svh, 48rem); overflow: hidden; background: var(--glass); color: var(--ink); }
