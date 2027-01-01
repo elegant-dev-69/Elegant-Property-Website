@@ -79,7 +79,7 @@ export const img = (b, p, sizes, extra = 'loading="lazy"') =>
 
 export const slide = (b) => {
   const p = b.photos[0];
-  return `<img data-srcset="${esc(srcset(b, p))}" sizes="(min-width: 861px) 66vw, 130vw" width="${p.width}" height="${p.height}" alt="${esc(photoAlt(b, p))}" decoding="async">`;
+  return `<img data-srcset="${esc(srcset(b, p))}" sizes="(min-width: 861px) 100vw, 130vw" width="${p.width}" height="${p.height}" alt="${esc(photoAlt(b, p))}" decoding="async">`;
 };
 export const stop = (b) =>
   `<button type="button" class="stop" aria-label="Show ${esc(b.name)}, ${esc(b.area)}"><i></i><b>${esc(b.name)}</b><span>${esc(b.area)}</span></button>`;

@@ -37,9 +37,9 @@ test('a new building reaches every page', (t) => {
   const page = make(t, [sample()]);
   for (const f of ['index.html', '404.html', 'about/index.html', 'contact/index.html', 'gallery/index.html', 'buildings/index.html', 'buildings/aj-heights/index.html', 'buildings/abc-heights/index.html', 'sitemap.xml']) assert.match(page(f), /\/buildings\/abc-heights\//, f);
   const home = page('index.html');
-  for (const part of ['data-id="abc-heights"', 'id="panel-abc-heights"', 'six Dhaka landmarks', 'The six buildings', 'Show 6 buildings', '<option>Banani</option>', 'Uttara and Banani', '<option>ABC Heights</option>']) assert.ok(home.includes(part), part);
+  for (const part of ['data-id="abc-heights"', 'id="panel-abc-heights"', 'Six Dhaka landmarks', 'The six buildings', 'Show 6 buildings', '<option>Banani</option>', 'Uttara and Banani', '<option>ABC Heights</option>']) assert.ok(home.includes(part), part);
   assert.doesNotMatch(home, /\bfive\b/i);
-  assert.match(page('buildings/index.html'), /Six buildings, five parts of Dhaka/);
+  assert.match(page('buildings/index.html'), /Six buildings in five parts of Dhaka/);
   assert.match(page('buildings/anj-heights/index.html'), /class="next" href="\/buildings\/abc-heights\/"/);
   assert.match(page('buildings/abc-heights/index.html'), /class="next" href="\/buildings\/elegant-square\/"/);
   assert.equal(schemas(home)[0]['@graph'][2].itemListElement.length, 6);
@@ -63,7 +63,7 @@ test('a building larger than the rest rescales the chart and corrects the claims
   const home = make(t, [sample({ sizeMin: 1000, sizeMax: 18000, floors: 24 })])('index.html');
   assert.match(home, /data-id="aj-heights"[^>]*--w:50\.0%/);
   assert.match(home, /data-id="abc-heights"[^>]*data-sizes="s m l"[^>]*--w:100\.0%/);
-  assert.match(home, /compact floor in Banani to a full 18,000 sft plate in Banani/);
+  assert.match(home, /Office floors from 1,000 to 18,000 sft/);
   assert.doesNotMatch(home, /Our largest/);
 });
 

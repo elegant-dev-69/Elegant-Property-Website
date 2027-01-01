@@ -78,10 +78,8 @@ export const build = (root, out) => {
   const extraAreas = areas.slice(AREAS.length).map(r.esc);
   const areaList = areas.slice(0, -1).map(r.esc).join(', ') + ' and ' + r.esc(areas.at(-1));
   const areaNames = [/Gulshan, Badda, Shahjadpur and Uttara/g, () => areaList];
-  const big = added.reduce((a, b) => r.largest(b) > r.largest(a) ? b : a), small = added.reduce((a, b) => b.sizeMin < a.sizeMin ? b : a);
-  const scale = Math.max(LARGEST, r.largest(big));
-  const from = small.sizeMin < SMALLEST ? small : { sizeMin: SMALLEST, area: 'Uttara' };
-  const to = r.largest(big) > LARGEST ? { size: r.largest(big), area: big.area, road: `in ${big.area}` } : { size: LARGEST, area: 'Badda', road: 'on Progati Sarani' };
+  const from = Math.min(SMALLEST, ...added.map((b) => b.sizeMin));
+  const to = Math.max(LARGEST, ...added.map(r.largest)), scale = to;
   const n = (x) => x.toLocaleString('en-US');
 
   const footer = before('<nav class="foot-nav" aria-label="Buildings">', '</nav>', all(r.footLink));
@@ -98,7 +96,8 @@ export const build = (root, out) => {
     [/The five buildings/, `The ${word(total)} buildings`],
     [/Show 5 buildings/, `Show ${total} buildings`],
     areaNames,
-    [/From a compact floor in Uttara to a full 9,000 sft plate on Progati Sarani/, () => `From a compact floor in ${r.esc(from.area)} to a full ${n(to.size)} sft plate ${r.esc(to.road)}`],
+    [/Office floors from 1,800 to 9,000 sft/, `Office floors from ${n(from)} to ${n(to)} sft`],
+    [/<h1>Five Dhaka/, `<h1>${Word(total)} Dhaka`],
     ...(extraAreas.length ? [before('<select id="f-area"', '</select>', extraAreas.map((a) => `<option>${a}</option>`).join(''))] : []),
     ...(slides.length ? [
       before('<div class="slides">', '\\n      </div>', slides.map((b) => '\n        ' + r.slide(b)).join('')),
@@ -116,8 +115,7 @@ export const build = (root, out) => {
   ]);
   edit('buildings/index.html', [
     [/five commercial/g, `${word(total)} commercial`],
-    [/Five buildings, four parts of Dhaka/, `${Word(total)} buildings, ${word(areas.length)} parts of Dhaka`],
-    [/From about 1,800 sft in Uttara to a full 9,000 sft floor in Badda/, () => `From about ${n(from.sizeMin)} sft in ${r.esc(from.area)} to a full ${n(to.size)} sft floor in ${r.esc(to.area)}`],
+    [/Five buildings in four parts of Dhaka/, `${Word(total)} buildings in ${word(areas.length)} parts of Dhaka`],
     before('<ul class="entries">', '\\n    </ul>', added.map((b) => '\n          ' + r.entry(b)).join('')),
     before('<tbody>', '</tbody>', all(r.row)),
   ]);
