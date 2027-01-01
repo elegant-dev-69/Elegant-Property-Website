@@ -65,11 +65,29 @@
     for (let k = 0; k < count; k += 1) {
       const floor = document.createElement('i'), level = below ? k + 1 : count - 1 - k;
       floor.dataset.level = below ? `Basement ${level}` : level ? `${nth(level)} floor` : 'Ground';
+      floor.style.setProperty('--k', level);
       floor.append(document.createElement('b'));
       bars.append(floor);
     }
     bars.classList.add('floors');
   });
+
+  // The chart rises once, the first time it comes into view
+  const chart = document.querySelector('.towers');
+  if (chart && document.documentElement.classList.contains('motion') && chart.getBoundingClientRect().top > innerHeight) {
+    chart.classList.add('wait');
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      chart.classList.replace('wait', 'rise');
+    }, { threshold: .3 }).observe(chart);
+  }
+
+  // Homepage buildings: the slice under the cursor, or with keyboard focus, opens and stays open
+  const cards = [...document.querySelectorAll('.card')];
+  cards.forEach((c) => ['pointerenter', 'focusin'].forEach((type) => c.addEventListener(type, () => {
+    cards.forEach((o) => o.classList.toggle('on', o === c));
+  })));
 
   // Floor comparison
   if ($('f-area')) {
@@ -126,29 +144,48 @@
   });
   }
 
-  // Gallery: filter by building, and open a photo large
-  const viewer = document.querySelector('.viewer');
-  if (viewer) {
-    const items = [...document.querySelectorAll('.photos li')], filters = [...document.querySelectorAll('.filters button')];
+  // Photos open large: the gallery's links, and the photos on a building page
+  const filters = [...document.querySelectorAll('.filters button')], items = [...document.querySelectorAll('.photos li')];
+  filters.forEach((f) => f.addEventListener('click', () => {
+    filters.forEach((o) => o.setAttribute('aria-pressed', o === f));
+    items.forEach((i) => { i.hidden = !!f.dataset.f && i.dataset.b !== f.dataset.f; });
+  }));
+  document.querySelectorAll('.story img, .photo-row img').forEach((img) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'zoom';
+    button.dataset.name = 'View larger';
+    button.setAttribute('aria-label', `View larger: ${img.alt}`);
+    img.replaceWith(button);
+    button.append(img);
+  });
+  const openers = [...document.querySelectorAll('.photos a, .zoom')];
+  if (openers.length) {
+    let viewer = document.querySelector('.viewer');
+    if (!viewer) {
+      viewer = document.createElement('dialog');
+      viewer.className = 'viewer';
+      viewer.setAttribute('aria-label', 'Photo');
+      viewer.innerHTML = '<img alt=""><div class="viewer-bar"><p></p><button type="button" data-go="-1">Previous</button><button type="button" data-go="1">Next</button><button type="button" data-close>Close</button></div>';
+      document.body.append(viewer);
+    }
     const big = viewer.querySelector('img'), text = viewer.querySelector('p');
     let at = 0;
-    const visible = () => items.filter((i) => !i.hidden);
+    const visible = () => openers.filter((o) => !o.closest('[hidden]'));
+    // The largest file listed for a photo
+    const largest = (img) => (img.srcset || img.src).split(',').pop().trim().split(' ')[0];
     const view = (n) => {
       const list = visible();
       at = (n + list.length) % list.length;
-      const link = list[at].querySelector('a'), alt = link.querySelector('img').alt;
-      big.src = link.href;
-      big.alt = alt;
-      text.textContent = `${alt} (${at + 1} of ${list.length})`;
+      const img = list[at].querySelector('img');
+      big.src = list[at].href || largest(img);
+      big.alt = img.alt;
+      text.textContent = `${img.alt} (${at + 1} of ${list.length})`;
     };
-    filters.forEach((f) => f.addEventListener('click', () => {
-      filters.forEach((o) => o.setAttribute('aria-pressed', o === f));
-      items.forEach((i) => { i.hidden = !!f.dataset.f && i.dataset.b !== f.dataset.f; });
-    }));
-    items.forEach((i) => i.querySelector('a').addEventListener('click', (e) => {
+    openers.forEach((o) => o.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      view(visible().indexOf(i));
+      view(visible().indexOf(o));
       viewer.showModal();
     }));
     viewer.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => view(at + Number(b.dataset.go))));

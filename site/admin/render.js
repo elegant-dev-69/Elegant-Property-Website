@@ -74,8 +74,8 @@ export const photoUrl = (b, p, max = 1280) => p.preview || photoPath(b, p, Math.
 const photoAlt = (b, p) => p.alt?.trim() || `${b.name} in ${b.area}`;
 const srcset = (b, p) => p.preview ? '' : p.widths.map((w) => `${photoPath(b, p, w)} ${w}w`).join(', ');
 
-export const img = (b, p, sizes, extra = 'loading="lazy"') =>
-  `<img src="${esc(photoUrl(b, p))}"${p.preview ? '' : ` srcset="${esc(srcset(b, p))}"`} sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(photoAlt(b, p))}" ${extra} decoding="async">`;
+export const img = (b, p, sizes, extra = 'loading="lazy"', alt = photoAlt(b, p)) =>
+  `<img src="${esc(photoUrl(b, p))}"${p.preview ? '' : ` srcset="${esc(srcset(b, p))}"`} sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(alt)}" ${extra} decoding="async">`;
 
 export const slide = (b) => {
   const p = b.photos[0];
@@ -109,18 +109,18 @@ const mapsAnchor = (b, cls = '') =>
 
 export const address = (b) => `<li><h3>${esc(b.name)}</h3><address>${esc(b.address)}</address>${mapsAnchor(b)}</li>`;
 export const place = (b, withMap) =>
-  `<li><a href="/buildings/${b.slug}/">${esc(b.name)}</a><span>${esc(b.address)}</span>${withMap ? mapsAnchor(b, ' class="map"') : ''}</li>`;
+  `<li><a href="/buildings/${b.slug}/">${esc(b.name)}</a><span>${esc(b.address)}</span>${withMap ? mapsAnchor(b, ' class="map"') : ''}${img(b, b.photos[0], '30vw', 'class="peek" loading="lazy"', '')}</li>`;
 export const option = (b) => `<option>${esc(b.name)}</option>`;
 export const footLink = (b) => `<a href="/buildings/${b.slug}/">${esc(b.name)}</a>`;
 
-export const entry = (b) => `<li><a href="/buildings/${b.slug}/">${img(b, b.photos[0], '(min-width: 861px) 50vw, 130vw')}<span class="entry"><b>${esc(b.name)}</b><span>${esc(b.area)}</span><span class="line">${esc(b.line)}</span><span class="size">${sizeText(b)}</span></span></a></li>`;
+export const entry = (b) => `<li><a href="/buildings/${b.slug}/"><span class="shots">${img(b, b.photos[0], '(min-width: 861px) 60vw, 130vw')}${b.photos[1] ? img(b, b.photos[1], '(min-width: 861px) 60vw, 1px', 'class="later" loading="lazy"', '') : ''}</span><span class="entry"><b>${esc(b.name)}</b><span>${esc(b.area)}</span><span class="line">${esc(b.line)}</span><span class="size">${sizeText(b)}</span></span></a></li>`;
 export const row = (b) => `<tr><th scope="row"><a href="/buildings/${b.slug}/">${esc(b.name)}</a></th><td>${esc(b.area)}</td><td>${sizeText(b)}</td><td>${floorsText(b)}</td><td>${liftsText(b) || 'Ask us'}</td><td>${basementsText(b) || 'None listed'}</td></tr>`;
 
 export const galleryFilter = (b) => `<button type="button" aria-pressed="false" data-f="${b.slug}">${esc(b.name)}</button>`;
 export const galleryItems = (b) => b.photos.map((p) =>
   `<li data-b="${b.slug}" style="--r:${(p.width / p.height).toFixed(3)}"><a href="${photoPath(b, p, Math.max(...p.widths))}" data-name="${esc(b.name)}">${img(b, p, '(min-width: 861px) 45vw, 100vw')}</a></li>`).join('\n        ');
 
-export const nextLink = (b) => `<a class="next" href="/buildings/${b.slug}/"><span class="wrap"><span>Next building</span><b>${esc(b.name)}</b><span>${esc(b.area)}</span></span></a>`;
+export const nextLink = (b) => `<a class="next" href="/buildings/${b.slug}/"><span class="wrap">${b.photos ? img(b, b.photos[0], '(min-width: 861px) 45vw, 100vw') : ''}<span>Next building</span><b>${esc(b.name)}</b><span>${esc(b.area)}</span></span></a>`;
 
 export const summary = (b) => clip(`${b.name} is a ${storeys(b)}-storey commercial building in ${b.area}, with floors of about ${sizeShort(b)}. ${b.line}`, 200);
 
@@ -155,7 +155,7 @@ export const buildingPage = (shell, b, next) => {
   const schema = { '@context': 'https://schema.org', '@graph': [placeSchema(b), { '@type': 'BreadcrumbList', itemListElement:
     [['Home', `${ORIGIN}/`], ['Buildings', `${ORIGIN}/buildings/`], [b.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] };
   const main = `<main id="main">${b.draft ? '\n    <p class="draft-note">Draft. This page is not listed on the website, and only people with its link can find it.</p>' : ''}
-    <section class="page-hero dark">
+    <section class="page-hero">
       ${img(b, lead, '(min-width: 861px) 100vw, 130vw', 'fetchpriority="high" style="object-position: 50% 20%"')}
       <div class="wrap">
         <a class="back" href="/buildings/">All buildings</a>
@@ -191,8 +191,8 @@ export const buildingPage = (shell, b, next) => {
       </div>
     </section>
 
-    <section class="visit dark">
-      <div class="wrap"><h2>See a floor at ${esc(b.name)}</h2><div class="hero-actions"><a class="button button-dark" href="${esc(visit)}">Arrange a visit</a><a href="tel:+8801730728921">Call 01730-728921</a></div></div>
+    <section class="visit">
+      <div class="wrap"><h2>See a floor at ${esc(b.name)}</h2><div class="hero-actions"><a class="button" href="${esc(visit)}">Arrange a visit</a><a href="tel:+8801730728921">Call 01730-728921</a></div></div>
     </section>
 
     ${next}
