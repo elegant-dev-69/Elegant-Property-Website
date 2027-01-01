@@ -10,8 +10,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Besley:wght@600;700&display=swap">
-  <link rel="stylesheet" href="/css/styles.css?v=9">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="/css/styles.css?v=10">
+  <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body class="admin">
   <header class="site-header">
@@ -118,11 +118,13 @@
           <p class="hint">The building always appears in the floor chart, the building cards, the gallery, the address lists and the enquiry form.</p>
         </fieldset>
 
+        <p class="hint">A draft gets its own page that only people with the link can find. It stays off the homepage, the lists, the gallery and Google until you publish it.</p>
         <p class="notice" id="wording" role="status" hidden></p>
         <p class="error" id="form-error" role="alert" hidden></p>
         <div class="actions">
           <button class="button" type="submit" id="publish">Publish to the website</button>
-          <button class="button button-dark" type="button" id="preview">Preview the page</button>
+          <button class="button button-dark" type="submit" id="draft" value="draft">Save as draft</button>
+          <button class="link" type="button" id="preview">Preview the page</button>
           <button class="link danger" type="button" id="remove" hidden>Remove this building</button>
         </div>
       </form>
@@ -146,6 +148,6 @@
     <div class="actions"><button type="button" class="button" id="remove-yes">Remove it</button><button type="button" class="link" id="remove-no">Keep it</button></div>
   </dialog>
 
-  <script type="module" src="admin.js?v=1"></script>
+  <script type="module" src="admin.js?v=2"></script>
 </body>
 </html>
