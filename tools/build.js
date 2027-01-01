@@ -106,7 +106,7 @@ export const build = (root, out) => {
       before('<div class="stops"', '\\n        </div>', slides.map((b) => '\n          ' + r.stop(b)).join('')),
     ] : []),
     ...(scale > LARGEST ? [[/(data-id="[^"]+"[^>]*--w:)([\d.]+)%/g, (_, a, w) => `${a}${(w * LARGEST / scale).toFixed(1)}%`]] : []),
-    [/<div class="towers">/, `<div class="towers many" style="--n:${total};--rise:${rise};--dig:${dig};--storey:${Math.min(22, Math.round(440 / rise))}px">`],
+    [/<div class="towers">/, `<div class="towers many" style="--n:${total};--rise:${rise};--dig:${dig};--storey:${(Math.min(22, 440 / rise) / 16).toFixed(3)}rem">`],
     before('<div class="towers', '\\n            </div>\\n            <p class="note">', added.map((b) => '\n          ' + r.tower(b, scale)).join('')),
     before('id="panel-elegant-square"', '\\n          </div>\\n        </div>\\n      </div>\\n    </section>', added.map((b) => '\n          ' + r.panel(b)).join('')),
     before('<div class="cards">', '\\n        </div>\\n      </div>\\n    </section>', added.map((b, i) => '\n          ' + r.card(b, sizes[i])).join('')),

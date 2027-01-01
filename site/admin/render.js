@@ -99,7 +99,7 @@ export const panel = (b) => `<div class="panel" id="panel-${b.slug}" hidden>
           </div>`;
 
 export const card = (b, size) => `<article class="card ${size}" id="${b.slug}">
-            ${img(b, b.photos[0], size === 'full' ? '(min-width: 1280px) 1184px, 130vw' : '(min-width: 861px) 60vw, 130vw')}
+            ${img(b, b.photos[0], size === 'full' ? '(min-width: 861px) 92vw, 130vw' : '(min-width: 861px) 60vw, 130vw')}
             <h3><a href="/buildings/${b.slug}/">${esc(b.name)}</a></h3>
             <p>${esc(b.line)}</p>
           </article>`;
